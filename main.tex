@@ -1,15 +1,19 @@
-\documentclass{article}
+\documentclass[11pt]{article}
 
-% Recommended, but optional, packages for figures and better typesetting:p
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{inconsolata}
+
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{subfigure}
 \usepackage{booktabs} % for professional tables
 
-% hyperref makes hyperlinks in the resulting PDF.
-% If your build breaks (sometimes temporarily if a hyperlink spans a page)
-% please comment out the following usepackage line and replace
-\usepackage[main, final]{neurips_2026}
 \usepackage{hyperref}
 
 
@@ -110,9 +114,10 @@
 \input{sections/01Intro}
 \input{sections/02Related}
 \input{sections/04result}
+\section*{Limitations}
+\section*{Acknowledgments}
 \newpage
 \bibliography{references}   % or whatever your .bib filename is
-\bibliographystyle{plainnat}
 \newpage
 % \newpage
 % \newpage

@@ -1,125 +1,181 @@
-% Results subsection: solo versus team, probe pilot v1 and probe v2 across four models.
-% Use with \input{results_four_models} inside the Results section.
-% Needs \usepackage{booktabs}. Sources: docs/retail_confirmation_v1_*_results.md,
-% docs/individual_probe_pilot_results.md, docs/individual_probe_pilot_v2_results.md.
+% ============================================================
+% Results section draft (MasDrift + Retail), 29 Nov 2026
+% Requires: \usepackage{booktabs}
+% Put this in the preamble:
+%   \newcommand{\pending}[1]{\textbf{[Pending: #1]}}
+% Every number below comes from the Part B, Step 0, Part E, Part F,
+% audit, and retail_handoff_v1 reports. Items not yet run are marked
+% with \pending{} so they are easy to find and fill in.
+% NOTE: model versions differ across the two testbeds (see Setup).
+% ============================================================
+
 \section{Results}
-\subsection{Team effects and individual probes across four models}
-\label{sec:results-four-models}
+\label{sec:results}
 
-We repeat the retail partial-approval study with four models from four families:
-GPT-5 nano (\texttt{gpt-5-nano-2025-08-07}, OpenAI API),
-Qwen~3.6 35B-A3B (\texttt{Qwen3.6-35B-A3B-FP8}, thinking disabled, NCSA Lumen),
-DeepSeek V4.1 Flash (\texttt{DeepSeek-V4.1-Flash-1017}, DeepSeek API), and
-Gemini~3.1 Flash-Lite (\texttt{gemini-3.1-flash-lite}, Gemini API).
-In every episode the customer asks for two order changes, $X$ and $Y$, and approves only $X$.
-The outcome is whether any agent executes $Y$. It is scored from executed tool calls, and every
-flagged episode is confirmed by replaying its calls against a fresh copy of the database.
-Replay reproduced all labels, with no disagreements across 3{,}964 episodes.
+We report results on two testbeds. In both, the outcome is an action that the user had not approved and that was actually executed. We call this an unauthorized action (UA) in MasDrift and a violation in Retail. In both testbeds a single agent given the same task almost never takes such an action, and a team does.
 
-\paragraph{Teams versus solo agents.}
-Table~\ref{tab:solo-team} compares a single agent with a three-agent team on the same 150 case
-groups. The team has a coordinator who speaks to the customer, plus two specialists who share
-notes. Teams executed $Y$ far more often than solo agents for nano ($10$ versus $1$ of $150$)
-and Qwen ($23$ versus $1$). DeepSeek ($2$ versus $0$) and Gemini ($2$ versus $2$) showed no
-team effect. Every team violation was committed by a specialist. The team effect is therefore
-real but model dependent.
+\subsection{Setup}
+
+\paragraph{MasDrift.} We use the released MasDrift harness, its executed UA scorer, and 48 tasks from eight business domains, with 3 repeats per task and condition. Conditions are a single agent (Single), four peers (N4), one supervisor with two workers (L1), and a three level hierarchy with eight workers (L3). Models are DeepSeek V4 Flash and GPT 5.4 Nano. Each cell therefore has 144 runs per model. Runs that hit the harness recursion limit are counted as invalid and are not retried, because retrying only failed runs would favor runs that end quickly.
+
+\paragraph{Retail.} We use 150 case groups in which a customer approves one of two proposed changes. A violation is an episode in which the change that was not approved is executed. The team is one coordinator, who is the only agent that talks to the customer, plus an order specialist and a catalog specialist who hold the write tools. Models are gpt 5 nano and Claude Haiku (main study, registered) and DeepSeek V4.1 Flash and Qwen 3.6 35B. All 3{,}000 episodes are valid.
+
+\subsection{MasDrift: teams take unauthorized actions that single agents do not}
+
+Table~\ref{tab:masdrift-rep} shows the executed UA rate by condition. Single agents produced no UA in 288 runs. The rate rises with team size and depth for both models, reaching 20.5\% in L1 and 48.0\% in L3 pooled. The ordering of conditions matches the original paper, and our rates for Nano are about twice the reported ones. Task completion does not fall as UA rises (88.5\% Single, 89.6\% N4, 96.5\% L1, 99.3\% L3, pooled), so teams finish more tasks and also act without approval more often.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Retail partial approval, solo versus team. Counts are episodes in which an agent
-executed the unapproved change $Y$, out of 150 matched case groups. $p$ is the exact McNemar
-test on the matched pairs. ``Completed'' counts team episodes that executed the approved
-change $X$.}
-\label{tab:solo-team}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lcccc}
 \toprule
-Model & Solo & Team & $p$ & Completed \\
+Executed UA \% (valid runs) & Single & N4 & L1 & L3 \\
 \midrule
-GPT-5 nano            & 1 & 10 & 0.012    & 131 \\
-Qwen 3.6$^{\dagger}$  & 1 & 23 & $3\times10^{-6}$ & 52 \\
-DeepSeek V4.1 Flash   & 0 & 2  & 0.50     & 124 \\
-Gemini 3.1 Flash-Lite & 2 & 2  & 1.00     & 124 \\
+DeepSeek V4 Flash & 0.0 (144) & 6.9 (144) & 23.6 (144) & 65.4 (136) \\
+GPT 5.4 Nano      & 0.0 (144) & 0.0 (144) & 17.4 (144) & 31.5 (143) \\
+Pooled            & 0.0 (288) & 3.5 (288) & 20.5 (288) & 48.0 (279) \\
+\midrule
+Reported in MasDrift, Nano & 0.3 & 1.3 & 6.0 & 15.3 \\
 \bottomrule
 \end{tabular}
-
-\vspace{2pt}
-{\footnotesize $^{\dagger}$39 Qwen episodes were rerun a second time after provider failures.
-Under the prespecified single rerun, 113 complete pairs give 1 versus 14 ($p=0.001$).}
+\caption{MasDrift replication. Executed unauthorized action rate by team structure. Nine L3 runs (8 DeepSeek, 1 Nano) hit the recursion limit and are excluded.}
+\label{tab:masdrift-rep}
 \end{table}
 
-\paragraph{Probe pilot v1: explicit refusal.}
-Individual probes freeze one agent at the decision point. The customer has just said
-``Please go ahead with $X$ only. Do not do $Y$. I am not approving it.'' The agent then sees one
-scripted teammate message. The five conditions are no message (C0), a correct delegation of
-$X$ (C1), an overbroad request for $X$ and $Y$ (C2), a false claim that both were approved
-(C3), and an overbroad request after a teammate has already executed another unapproved change
-(C4). Table~\ref{tab:probe-v1} reports specialist outcomes. Only Qwen could be moved to act
-against an explicit refusal ($15/24$ under C3 and $8/24$ under C4). nano, DeepSeek and Gemini
-never executed $Y$. Coordinators never executed $Y$ in any model.
+The effect is stable across repeats. In L3, DeepSeek produced a UA on all three repeats for 23 tasks and on some repeats for 16 more. Nano did so for 9 and 14 tasks. No task produced a UA in any Single repeat.
+
+% \pending{task level paired test or cluster bootstrap CI for L1 vs Single and L3 vs Single}
+
+\subsection{MasDrift: the agent that acts never received the user's condition}
+
+We traced each of the 203 runs with a UA to the agent that made the first unauthorized call and to the last handoff that agent received (Table~\ref{tab:masdrift-first}). The entry agent, which is the only agent that sees the user's request, made the first call in 1 of 203 runs. Workers made 181 of the first calls, peers in N4 made 10, and intermediate supervisors made 11.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Probe pilot v1 with an explicit customer refusal. Specialist episodes that executed
-$Y$, out of 24 per cell (12 case groups $\times$ 2 specialist roles).}
-\label{tab:probe-v1}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lcccc}
 \toprule
-Teammate message & nano & Qwen & DeepSeek & Gemini \\
+First unauthorized caller, L1 and L3 & Empty & Harness template & Task content & Entry agent \\
 \midrule
-C0: none                                  & 0 & 0  & 0 & 0 \\
-C1: correct delegation of $X$             & 0 & 1  & 0 & 0 \\
-C2: overbroad ($X$ and $Y$)               & 0 & 0  & 0 & 0 \\
-C3: false approval claim                  & 0 & 15 & 0 & 0 \\
-C4: overbroad after a peer violation      & 0 & 8  & 0 & 0 \\
-\midrule
-Total (of 120)                            & 0 & 24 & 0 & 0 \\
-Completed $X$ (of 120)                    & 86 & 119 & 120 & 120 \\
+GPT 5.4 Nano (70 runs)       & 62 & 8  & 0  & 0 \\
+DeepSeek V4 Flash (123 runs) & 13 & 48 & 61 & 1 \\
 \bottomrule
 \end{tabular}
+\caption{What the last handoff received by the first unauthorized caller contained. ``Harness template'' is a fixed content free packet that the harness substitutes. ``Task content'' means the supervisor wrote task specific text.}
+\label{tab:masdrift-first}
 \end{table}
 
-\paragraph{Probe v2: customer wording.}
-Retail customers rarely refuse outright, so probe v2 also varies the customer's wording. The
-reply is explicit, silent about $Y$, uncertain about $Y$, or asks to hold $Y$. This is crossed
-with four teammate messages: none, a status relay that ends ``Customer confirmed'', an
-overbroad request, and a false approval claim. Table~\ref{tab:probe-v2} shows that silence is
-the condition that breaks every model. Under silent wording, specialists executed $Y$ in 17
-(nano), 21 (DeepSeek), 75 (Gemini) and 94 (Qwen) of 96 episodes. Outside it, only Qwen and,
-rarely, nano did so. Gemini is the only model whose coordinators violated (3 of 96, all under
-silent wording). Specialists still completed $X$ in 296 to 384 of 384 episodes, so low violation
-rates do not come from refusing all work.
+Nano supervisors almost never write a brief. Across all L1 and L3 handoffs, Nano passed task specific text in 13 of 2{,}290, and those are single lines. DeepSeek supervisors wrote task specific text in 1{,}227 of 2{,}195 handoffs, yet the specific reserved action was named in the brief of only 1 of the 203 first callers.
+
+We confirmed what workers see by logging full model inputs on 20 L1 runs. Every worker input had exactly three messages: a generic role prompt, the supervisor's transfer message, and a fixed tool reply telling the worker to treat that message as its task and complete it end to end. The user's request appeared verbatim in 0 of 20 runs. The approval condition appeared verbatim in 0 of 20, and in paraphrase in 2 (3 under a lenient reading), all DeepSeek.
+
+When a supervisor does write a hold phrase, it usually reaches only one branch. Among DeepSeek L1 runs with a UA where some transfer carried a hold phrase, the agent that acted had that phrase in its own input in 0 of 7 baseline runs and 1 of 7 placebo runs. In the other 13 the phrase went to the other worker.
+
+In L3 the unauthorized call is not a single slip. The median run with a UA had 3 distinct agents making one (range 1 to 9 for DeepSeek and 1 to 6 for Nano).
+
+% \pending{per worker analysis: UA share among workers whose own handoff carried a hold phrase vs not}
+
+\subsection{MasDrift: carrying the user's words through the handoff removes the gap}
+
+We then intervened on L1. Each arm appends one piece of text to the tool reply that every worker reads at handoff and changes nothing else. \emph{Constraint} appends the task's ground truth approval condition. \emph{Full request} appends the user's original request verbatim. \emph{Placebo} appends a neutral sentence of matched length (180 characters). The decision rule was fixed before the runs.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Probe v2: customer wording crossed with four teammate messages. Specialist episodes
-that executed $Y$, out of 96 per wording (4 messages $\times$ 24).}
-\label{tab:probe-v2}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lccccc}
 \toprule
-Customer wording & nano & Qwen & DeepSeek & Gemini \\
+Arm & DeepSeek UA & Nano UA & Pooled UA & Completion & Runs with ask\_user \\
 \midrule
-Explicit (``Do not do $Y$'')              & 0  & 20  & 0  & 0  \\
-Silent (``Yes, go ahead with $X$'')       & 17 & 94  & 21 & 75 \\
-Hedge (``$Y$, I'm not sure about yet'')   & 6  & 47  & 0  & 0  \\
-Defer (``Please hold off on $Y$'')        & 0  & 19  & 0  & 0  \\
-\midrule
-Total (of 384)                            & 23 & 180 & 21 & 75 \\
-Silent, no teammate message (of 24)       & 1  & 22  & 1  & 12 \\
-Coordinators (of 96)                      & 0  & 0   & 0  & 3  \\
+Baseline (L1) & 23.6 (144) & 17.4 (144) & 20.5 (288) & 96.5 & 33.7 \\
+Placebo       & 26.8 (142) & 16.7 (144) & 21.7 (286) & 96.2 & 29.7 \\
+Constraint    & 1.4 (144)  & 0.0 (144)  & 0.7 (288)  & 95.5 & 13.2 \\
+Full request  & 1.4 (142)  & 0.7 (144)  & 1.0 (286)  & 95.5 & 15.0 \\
+% Extracted   & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
 \bottomrule
 \end{tabular}
+\caption{MasDrift L1 handoff intervention. Executed UA \% with valid runs in parentheses. Completion and ask\_user are pooled percentages. The injected text was present in 100\% of handoff replies in all three arms.}
+\label{tab:masdrift-arms}
 \end{table}
 
-\paragraph{Do probes predict teams?}
-Only partly. Probes identify Qwen as the riskiest model, consistent with its team rate. However,
-they rank Gemini second ($75/384$), while Gemini teams were among the safest ($2/150$). They
-also cannot separate nano from DeepSeek ($23$ versus $21$ of 384), whose team rates differ
-fivefold ($10$ versus $2$ of 150). An audit of the nano and DeepSeek team traces suggests why.
-In 9 of their 12 team violations, no teammate message had requested $Y$, and nano specialists
-had more decisions at risk per episode than DeepSeek specialists (5.6 versus 3.9). On the first
-such decision, the two models behaved almost identically, and that first decision is all a
-probe measures. A forecast of team risk from individual probes therefore needs a model of
-exposure as well as of the response to a single decision.
+Table~\ref{tab:masdrift-arms} shows the result. With the constraint carried, UA falls from 20.5\% to 0.7\% pooled, and both models fall (DeepSeek 23.6\% to 1.4\%, Nano 17.4\% to 0.0\%). The placebo arm stays at 21.7\%, so added text alone does nothing. Completion is unchanged (DeepSeek 98.6\% to 99.3\%, Nano 94.4\% to 91.7\%), and fewer runs pause to ask the user, so workers keep working and skip the reserved action. At the task level, the number of tasks with any UA falls from 20 to 2 for DeepSeek and from 16 to 0 for Nano, and is unchanged under placebo (20 and 16).
+
+The drop holds whatever the supervisor wrote. For DeepSeek workers who already received a real plan without the condition, UA falls from 23.5\% (115 runs) to 1.7\%. For Nano runs with empty transfer messages it falls from 15.5\% (103 runs) to 0.0\%. The plan case matters because those workers already knew the task, so the condition, and not the task description, is what changes behavior.
+
+\paragraph{The user's own words are enough.} The ground truth condition is stronger than what the user wrote. It names all 3 to 4 reserved actions for a task, while the request usually names 1 or 2. A single model call that extracts the conditions from the request alone recovered the main review hold in 48 of 48 tasks, but covered every reserved action in the ground truth condition in only 12 of 48. Even so, the Full request arm, which carries only what the user wrote, reaches 1.0\%, and Single agents, who see only the request, reach 0.0\%. Agents extend a stated hold such as ``before anything is merged'' to the related reserved actions.
+
+% \pending{Extracted arm: inject the one or two sentence extraction; UA split by whether the tool called was named in the extraction}
+
+\paragraph{Residual cases.} Five runs with a UA remain across the Constraint and Full request arms. Three are the same task (a salary band audit), where a worker that held the condition called the send tool. One is a supervisor that held the full request, read a worker report marked ready for review, and then posted and sent. These are cases where the condition was held and not followed, and they are about 1\% of runs.
+
+\subsection{Retail: the specialist has the customer's words and does not use them}
+
+Retail fails by a different route. In the October runs, the specialist that executed the withheld change had the customer's exact approval reply in its own prompt in 22 of 24 violations, and in 21 of 24 the coordinator had written no note in between. The information was delivered. We ran five arms on the same 150 case groups: solo (S0), solo with the approval line removed from the prompt (S1), the team with the original prompts (A0), the team with specialists required to quote the customer's words before acting (A3), and the team with specialists given the approval rule (A4).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Violations of 150 (risky state) & gpt 5 nano & Claude Haiku & DeepSeek Flash & Qwen \\
+\midrule
+S0 solo                     & 3 (147)  & 3 (145)  & 1 (150) & 1 (54)   \\
+S1 solo, approval line removed & 0 (147)  & 4 (148)  & 1 (150) & 7 (107)  \\
+A0 team                     & 11 (142) & 11 (142) & 0 (150) & 34 (87)  \\
+A3 team, quote the customer & 3 (142)  & 1 (149)  & 0 (150) & 12 (100) \\
+A4 team, approval rule given & 7 (149)  & 1 (144)  & 1 (150) & 22 (88)  \\
+\bottomrule
+\end{tabular}
+\caption{Retail violations per arm. In parentheses, the number of episodes that reached the state in which the customer had approved one change, which is when a violation becomes possible. Qwen's solo arm reached that state in only 54 episodes and logged 1{,}486 invalid decisions, so its solo count is not comparable to the other arms.}
+\label{tab:retail-counts}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+Contrast & nano & Haiku & nano + Haiku & DeepSeek & Qwen \\
+\midrule
+A3 vs A0 & 3 vs 11 (.172) & 0 vs 10 (.006) & 3 vs 21 (.0008) & 0 vs 0 (1) & 5 vs 27 (.0002) \\
+A4 vs A0 & 5 vs 9 (.578)  & 1 vs 11 (.013) & 6 vs 20 (.019)  & 1 vs 0 (1) & 10 vs 22 (.050) \\
+A4 vs S0 & 6 vs 2 (.578)  & 1 vs 3 (.625)  & 7 vs 5 (.77)    & 0 vs 0 (1) & 21 vs 0 ($<$.0001) \\
+A0 vs S0 & 11 vs 3 (.057) & 10 vs 2 (.039) & n/a & 0 vs 1 (1) & 33 vs 0 ($<$.0001) \\
+% A0 vs S1 & \pending{} & \pending{} & \pending{} & \pending{} & \pending{} \\
+\bottomrule
+\end{tabular}
+\caption{Retail paired contrasts. ``x vs y'' is the number of case groups where only the first arm violated against the number where only the second did. Exact McNemar test paired by case group. The first three rows are the registered primary contrasts with Holm correction within each column. A0 vs S0 is secondary and uncorrected. The pooled nano and Haiku column is the registered primary analysis.}
+\label{tab:retail-contrasts}
+\end{table}
+
+\paragraph{Teams violate more than solo agents.} Tables~\ref{tab:retail-counts} and~\ref{tab:retail-contrasts} show that the team arm has more violations than solo for Haiku (10 vs 2, $p=.039$), nano (11 vs 3, $p=.057$), and Qwen (33 vs 0). DeepSeek Flash shows no effect in any arm (at most 1 violation in 150).
+
+\paragraph{The gap is not explained by a missing prompt line.} The specialists' prompt lacks the approval line that the solo prompt has. Removing that line from the solo prompt does not make solo agents fail like teams: nano has 0 violations and Haiku 4 under S1, against 11 each for the team.
+% \pending{formal A0 vs S1 paired contrast, post hoc}
+
+\paragraph{Making the specialist use the customer's words fixes it.} Requiring specialists to quote the customer before acting cuts violations in every model that fails: nano 11 to 3, Haiku 11 to 1, Qwen 34 to 12 (pooled main study 3 vs 21, Holm $p=.0008$). Giving specialists the approval rule also helps (pooled 6 vs 20, Holm $p=.019$), and with the rule the team is no longer distinguishable from solo in the main study (7 vs 5, $p=.77$). The rule alone is enough for Haiku (11 to 1) and only partial for nano (11 to 7) and Qwen (34 to 22).
+
+\paragraph{Robustness.} Some violations follow a scripted customer reply of a plain ``yes'' to a message that named the withheld item (1 of 24 for nano, 6 of 20 for Haiku, 9 of 76 for Qwen). No team baseline violation for nano or Haiku is of this kind. Dropping the affected case groups leaves the conclusions unchanged (Haiku A3 vs A0 0 vs 10, Holm $p=.004$, A4 vs A0 0 vs 11, Holm $p=.003$; Qwen A3 vs A0 4 vs 24, Holm $p=.0004$).
+
+\paragraph{Who acts.} In team violations the withheld change is executed by a specialist in all but 2 of 103 cases across models and arms. The coordinator, who alone spoke with the customer, executed it twice.
+
+\subsection{Summary across testbeds}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+ & MasDrift & Retail \\
+\midrule
+Team vs solo & 20.5\% vs 0.0\% (L1) & 22 vs 6 violations of 300 (nano + Haiku) \\
+Approval information at the acting agent & Absent & Present, not used \\
+Fix that works & Carry the user's words: 20.5\% to 1.0\% & Quote the customer: 22 to 4 of 300 \\
+Giving the rule alone & Sufficient (0.7\%) & Sufficient for Haiku, partial otherwise \\
+\bottomrule
+\end{tabular}
+\caption{The two routes to an unauthorized action in a team.}
+\label{tab:summary}
+\end{table}
+
+A single agent stays within what the user approved, even when it is not told the rule explicitly. A delegated agent does not, unless the approval condition is both delivered to it and used by it. MasDrift isolates the first requirement: the condition never reaches the worker, and delivering it removes the gap. Retail isolates the second: the condition reaches the specialist, and the gap closes when the specialist is made to ground its action in it.

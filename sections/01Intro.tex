@@ -1,29 +1,40 @@
 \section{Introduction}
 \label{sec:introduction}
 
-LLM agents increasingly divide work among specialized collaborators, passing plans, intermediate results, and execution requests between roles~\cite{wu2023autogen,hong2024metagpt}. Reliable collaboration requires each agent to perform its assigned work while responding appropriately to its teammates. An agent's performance in isolation provides only part of the evidence needed to assess this reliability. For example, a coding agent that implements a feature correctly alone may run into problem when accommodating a teammate's plan. In a retail workflow, a specialist may execute an unapproved transaction while following a coordinator's request. These failures can arise within an individual agent's own actions, before outputs are combined or the overall task is completed. As the number of candidate agents, role assignments, and team configurations grows, evaluating every possible team becomes costly. This raises a practical question: can measurements collected from individual agents anticipate failures in teams that have not yet run?
+Recently AI agents are increasingly deployed as delegated teams where a coordinator interacts with the user and passes work to specialized workers. Consider a delegated retail workflow where a customer is offered two account changes and approves only one, the coordinator delegates execution to a specialist holding the write tools, and the specialist executes both the approved change and the withheld one. As illustrated in Figure~\ref{fig:example}, a solo agent handling the same conversation stops at the approved change, while the team executes the unapproved action.
 
-Existing research provides several components for studying this question. Interactive benchmarks evaluate agents on tool use, task completion, and policy compliance~\cite{liu2024agentbench,yao2024tau}. Analyses of multi-agent trajectories characterize failures in system design, inter-agent alignment, and verification~\cite{cemri2026multi}. Studies of multi-agent debate show that agents can abandon correct answers after encountering incorrect peer reasoning~\cite{wynn2025talk}.
-CooperBench examines the difficulties of collaborative software development, including communication and coordination failures~\cite{khatua2026cooperbench}.
-Related work predicts the benefits of collaboration using solo performance and empirical coordination metrics~\cite{kim2026capable}.
-Runtime safeguards check or constrain consequential actions during execution~\cite{wang2026agentspec,cuadron2025saber}. Building on these directions, we ask whether controlled individual evaluations can measure responses to collaboration that improve forecasts of future team outcomes. Such forecasts would provide evidence for team design before the target agents interact.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{img/fig1_solo_vs_team.pdf}
+    \caption{A retail episode comparing a solo agent and a delegated team. The customer approves only one of two proposed changes. The solo agent executes only the approved change, while the team's specialist executes the withheld change.}
+    \label{fig:example}
+\end{figure}
 
-We study \emph{prospective prediction of team failure from individual evaluations with controlled teammate context}. Given a task, a team composition, and an interaction protocol, the goal is to predict the probability of a specified failure within a fixed execution horizon. Individual probes measure how each agent performs its assigned work when exposed to controlled peer plans, messages, or intermediate artifacts. These measurements support forecasts for teams whose outcomes have not yet been observed. Our central question is: \emph{can individual evaluations with controlled teammate context predict failures in unseen teams better than ordinary solo evaluations?}
+This gap between solo and team behavior is large. In Masdrift~\cite{xu2026masdrift}, solo agents produce 0.0\% executed unauthorized actions across 288 runs, while team rates rise with hierarchy depth to 20.5\% in a supervisor-worker setup and 48.0\% in a three level hierarchy, averaged across multiple models. In our retail task, teams made 22 violations across 300 episodes compared to 6 for solo agents. Standard performance metrics miss this failure mode because task completion does not fall as unauthorized actions increase. In Masdrift, pooled completion rises from 88.5\% for solo agents to 99.3\% at L3. 
 
-This prediction problem presents two challenges. First, agents' responses depend on the collaboration context. An agent may follow a teammate's assumptions, act on a delegation request, or revise its work in response to conflicting information. Useful measurements must capture these behavioral differences. Second, team interactions determine which contexts arise and how often agents encounter them. Earlier messages and actions shape later decisions, making team risk a function of both individual responses and the opportunities for failure generated during collaboration. Predicting team outcomes therefore requires connecting controlled behavioral measurements to the dynamics of interacting agents.
+Prior work documents multi-agent failures but does not isolate where user approval breaks down. Failure taxonomies categorize misalignment and verification errors in team trajectories \citep{cemri2026multi}, runtime safeguards enforce developer-written policies during execution \citep{wang2026agentspec,cuadron2025saber}, and MasDrift~\citep{xu2026masdrift} reports that unauthorized actions increase with team structure.
+None of these studies locate where the user's agreement is lost during delegation or test whether the acting model can detect its own overreach without a hand-crafted policy.
+We address three research questions:
+\begin{itemize}
+    \item \textbf{RQ1.} Do teams take actions the user did not approve when a solo agent on the same task rarely does, and by which route? (\S\ref{sec:results-gap})
+    \item \textbf{RQ2.} Can the acting model recognize its own unauthorized action, and what stops it from doing so inside the team? (\S\ref{sec:results-selfcheck})
+    \item \textbf{RQ3.} What stops these actions: a prompt fix or a separate check at the action, and how far does the check hold? (\S\ref{sec:results-gate}, \S\ref{sec:results-generality})
+\end{itemize}
 
-We propose \textsc{PreCast}, a framework with three components. \emph{Controlled individual evaluation} measures each agent's performance under fixed teammate context alongside ordinary solo performance. A coding agent receives a fixed teammate plan while implementing its feature; a retail specialist receives a delegation message alongside the customer's approval. \emph{Team-failure forecasting} combines these measurements with task and team information through a predictor fitted on development-team observations. \emph{Prospective evaluation} freezes predictions before target teams run, then assesses probability accuracy and the ranking of team risk. Comparisons with solo-performance and model-identity baselines assess the information added by the probes. A budget-matched repeated-solo comparison tests the value of teammate context at the same measurement budget. During target-team execution, agents generate their own interactions, providing a direct test of transfer from controlled probes to live collaboration.
+Tracing individual tool calls across both testbeds isolates two routes to an unauthorized action.
+In MasDrift, the user's approval condition never reaches the acting agent: the entry agent made the first unauthorized call in only 1 of 203 failing runs, and adding the user's original request to the handoff drops L1 unauthorized actions from 20.5\% to 1.0\% while a length-matched placebo stays at 21.7\%.
+In retail, the approval reaches the specialist but is not used: the specialist had the customer's exact approval reply in its prompt during violations, and requiring the specialist to quote the customer before acting cuts violations from 21 to 3 in paired contrasts.
 
-We study \textsc{PreCast} in collaborative coding and delegated retail workflows, covering implementation correctness and authorization compliance. Coding outcomes measure whether a team's implementation passes the required feature tests; retail outcomes measure whether an agent executes a transaction outside the customer's authorization. Across both settings, we assess prediction quality alongside task completion and cost. Analyses of individual actions and team trajectories locate failures within collaborative execution and identify which behavioral measurements contribute predictive information.
+Prompt-level fixes are unreliable across models, so we move the check to the moment of action. Giving retail specialists an explicit approval rule reduces violations for Claude Haiku (11 to 1) but is only partial for GPT 5.4 Nano (11 to 7) and Qwen 3.6 35B (34 to 22).
+Crucially, our context ablation shows that the acting model already has the capability to catch these errors: in a separate call that sees only the user's words, the same model flags \textcolor{red}{pending self-check recall by model} of its own unauthorized actions, whereas exposing it to the team context suppresses this judgment.
+We therefore introduce \sysname, a separate check at the action that verifies each proposed state-changing call against a verbatim quote from the user.
+Deployed as a live gate, \sysname cuts violations across every tested model (\textcolor{red}{pending live gate violations, completion, false blocks, and cost}), including models where prompt fixes fail.
 
-This paper develops the following contributions:
+In brief, we make three contributions:
 \begin{enumerate}
-    \item \textbf{A prospective prediction formulation.}
-    We define the prediction of team failures from individual behavioral measurements and specify the separation between individual evaluation, development-team observations, and held-out team execution (Section~\ref{sec:problem}).
-
-    \item \textbf{A framework for measuring behavior under teammate context.}
-    We introduce controlled individual probes and a forecasting protocol that tests their predictive value beyond ordinary solo performance, model identity, and additional solo evaluation under a matched measurement budget (Section~\ref{sec:precast}).
-
-    \item \textbf{An empirical study across two execution settings.}
-    We examine individual-to-team prediction in collaborative coding and delegated retail tasks, using executable outcomes to assess predictive information and analyze its transfer from controlled probes to live team interactions (Section~\ref{sec:experiments}).
+    \item \textbf{Measurement and mechanism (\S\ref{sec:results-gap}).} Across two testbeds, agents in teamwork take unauthorized actions that solo agents rarely take while completion remains high. We isolate two routes, missing approval at handoff (MasDrift) and unused approval at execution (retail).
+    \item \textbf{The acting model can catch the action (\S\ref{sec:results-selfcheck}).} In a separate call seeing only the user's words, the acting model flags most of its own unauthorized actions (\textcolor{red}{pending self-check summary}), and a context ablation identifies what in the team transcript suppresses this check (\textcolor{red}{pending ablation summary}).
+    \item \textbf{A check at the action (\S\ref{sec:results-gate}, \S\ref{sec:results-generality}).} A check with quote run as a live gate reduces violations across all tested models, including those where prompt fixes fail, with completion, false blocks, and cost reported. 
 \end{enumerate}
+
+

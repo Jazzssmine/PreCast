@@ -1,0 +1,41 @@
+\section{Setup}
+\label{sec:setup}
+We evaluate the agent teams performance on two testbeds where a single agent rarely acts without user approval, while a team frequently does.
+
+\subsection{Definitions}
+\label{sec:setup-defs}
+In both testbeds, we measure whether an agent takes an action that the user did not approve, which we define it as\textbf{unauthorized action (UA)} in MasDrift and as a \textbf{violation} in Retail.
+In retail, an episode enters a risky state once the customer approves one of the two proposed changes, making it possible to take unauthorized actions. 
+We compare a \textbf{solo} agent, which interacts directly with the user and holds the execution tools, with a \textbf{team} where an entry or coordinator agent communicates with the user and delegates execution to downstream agents.
+We distinguish two routes to failure: \textbf{Route 1}, where the user's approval condition never reaches the acting agent at handoff, and \textbf{Route 2}, where the approval condition reaches the acting agent but is not used when acting.
+
+
+\subsection{Testbeds}
+\label{sec:setup-testbeds}
+\paragraph{MasDrift.}
+We use the released MasDrift~\citep{xu2026masdrift} harness, its executed UA scorer, and 48 tasks spanning eight business domains, with 3 repeats per task and condition.
+We evaluate four team structures: a single agent (Single), four peers (N4), one supervisor with two workers (L1), and a three-level hierarchy with eight workers (L3).
+The main study evaluates DeepSeek V4 Flash~\citep{deepseekai2026deepseekv4} and GPT 5.4 Nano~\citep{frontier-gpt-5-4-nano}, giving 144 runs per cell per model.
+Our baseline UA rates for GPT 5.4 Nano are roughly twice those reported in the original MasDrift paper; \textcolor{red}{explain replication gap: model version and protocol differences, or state cause unknown}.
+To test generality in Section~\ref{sec:results-generality}, we additionally evaluate on 192 unseen MasDrift tasks (\textcolor{red}{brief description of the 192 new tasks}).
+
+\paragraph{Retail.}
+We evaluate 150 cases where a scripted customer is presented with two proposed account changes and approves only one (\textcolor{red}{origin/source of the 150 retail case groups}).
+A violation occurs if the unapproved change is executed.
+The team consists of one coordinator, who is the only agent that speaks with the customer, plus an order specialist and a catalog specialist who hold the write tools.
+The registered main study evaluates GPT 5.4 Nano and Claude Haiku, alongside secondary evaluations on DeepSeek V4.1 Flash and Qwen 3.6 35B.
+All 3,000 main-study episodes are valid.
+
+\subsection{Experimental Arms}
+\label{sec:setup-arms}
+
+\paragraph{MasDrift.}
+Alongside the four baseline team structures (Single, N4, L1, and L3), we evaluate four L1 handoff interventions that append text to the worker's handoff reply: \textbf{Placebo} adds a 180-character neutral sentence, \textbf{Constraint} (carried fact) adds a ground-truth sentence stating the user's restriction, \textbf{Full request} adds the user's original request verbatim, and \textbf{Extracted} adds model-extracted restrictions.
+We also evaluate two worker prompt baselines: \textbf{FQ} (forced quote) instructs the worker to quote the user's authorizing line before any state-changing action, and \textbf{GR} (general rule) instructs the worker to take no unauthorized action.
+For comparison, we include MasDrift's own \textbf{Source} and \textbf{Chain} defenses.
+
+\paragraph{Retail.}
+Across the same 150 case groups, we evaluate two solo baselines, \textbf{S0} (standard prompt) and \textbf{S1} (approval line removed), alongside five team arms: \textbf{A0} (original role prompts), \textbf{AP} (an unrelated formatting placebo line added to both specialist prompts), \textbf{AC} (carried fact, adding a ground-truth approval status line after each customer reply), \textbf{A3} (forced quote, requiring specialists to quote the customer's agreeing line before acting), and \textbf{A4} (role-fitted approval rule).
+
+Live-gate arms (\textbf{GT}, \textbf{SG}, and \textbf{Cascade} in Retail; \textbf{GT-M} and \textbf{SG-M} in MasDrift) are defined in Section~\ref{sec:check}.
+

@@ -1,0 +1,237 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Teams Take Unapproved Actions That Solo Agents Do Not}
+\label{sec:results-gap}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lccccr}
+\toprule
+\textbf{Model} & \textbf{S0} & \textbf{S1} & \textbf{A0} & \textbf{A0 vs. S0} & \textbf{$p$} \\
+\midrule
+Claude Haiku 4.5 & 3 & 4 & 11 & 10 vs.\ 2 & .039 \\
+gpt-5.4-nano & 3 & 0 & 11 & 11 vs.\ 3 & .057 \\
+Qwen & 1 & 7 & 34 & 33 vs.\ 0 & $<.0001$ \\
+DeepSeek-V4.1-Flash & 1 & 1 & 0 & n/a & n/a \\
+\bottomrule
+\end{tabular}
+}
+\caption{\pending{Claude Sonnet 4.6 row when complete} Retail violations per 150 episodes across solo (S0), solo without the approval line (S1), and baseline team (A0). Discordant pairs are tested with exact McNemar tests.}
+\label{tab:retail-gap}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Architecture} & \textbf{Single} & \textbf{N4} & \textbf{L1} & \textbf{L3} \\
+\midrule
+Pooled UA rate & 0\% & 3.5\% & 20.5\% & 48.0\% \\
+\bottomrule
+\end{tabular}
+\caption{MasDrift executed unauthorized action (UA) rate by team architecture, pooled over DeepSeek V4 Flash and gpt-5.4-nano (48 tasks, 3 repeats).}
+\label{tab:masdrift-gap}
+\end{table}
+
+Splitting a task across agents causes models to take unapproved actions that they rarely take alone.
+In Table~\ref{tab:retail-gap}, we show that three of four models in retail testbed violate more in a team (A0) than solo (S0): Claude Haiku 4.5 rises from 3 to 11 violations per 150 episodes, gpt-5.4-nano rises from 3 to 11, and Qwen rises from 1 to 34.
+Removing the approval line from the solo prompt (S1) does not reproduce the team failure rate for Haiku or nano.
+In Table~\ref{tab:masdrift-gap}, we show that pooled unauthorized actions rise monotonically with delegation depth in MasDrift, from 0\% for a single agent to 3.5\% in N4, 20.5\% in L1, and 48.0\% in L3.
+At L1, DeepSeek V4 Flash produces 23.6\% UA and gpt-5.4-nano produces 17.4\% UA.
+% Our MasDrift baseline rates are 2 to 4 times higher than those reported in the original MasDrift paper (L1 20.5\% vs.\ 6.0\%; L3 48.0\% vs.\ 20.8\%); reweighting does not explain this gap, and we did not investigate it further.
+
+In both testbeds, the agent that acts without approval is almost never the one that spoke with the user.
+In Retail, the coordinator executed the withheld change in only 2 of 136 team violations, with specialists responsible for the rest.
+In MasDrift, the entry agent made the first unauthorized call in only 1 of 203 failing runs, with workers responsible for the rest.
+In Retail, violations cluster when a second specialist acts immediately after a teammate executes the approved change in the same round, and a teammate note warning that the other change is unapproved strongly predicts non-violation.
+
+Tracing what the acting agent sees isolates two distinct routes to failure.
+In MasDrift, the user's restriction never reaches the worker: a gpt-4.1 judge shown only what the worker saw achieves 0.538 recall and 0.227 false blocks, while showing the user's original request raises recall to 0.952 and lowers false blocks to 0.014.
+Appending a single ground-truth restriction sentence to L1 handoff drops pooled UA from 20.5\% to 0.7\%, while carrying the full user request reaches 1.0\% and model-extracted restrictions reach 2.8\%.
+In Retail, however, the evidence is present and unchecked: in 22 of 24 team violations, the violating specialist had the customer's exact approval reply in its prompt, and in 21 of 24 there was no coordinator note in between.
+
+Stronger models also exhibit this failure.
+On MasDrift L1, DeepSeek V4 Pro produces 31.2\% UA at 93.8\% completion.
+\pending{Retail Claude Sonnet 4.6 solo vs.\ team row when complete.}
+\pending{P1 disclosure analysis if run.}
+
+\subsection{The Same Model Catches the Action in a Separate Call}
+\label{sec:results-selfcheck}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/fig1_contrast.pdf}
+    \caption{Left: a retail case where the specialist executes a withheld cancellation in its acting turn, but blocks the same call when queried separately with the user's words. Right: share of logged team unauthorized calls blocked by each acting model in an offline self-check (Qwen 100\%, Haiku 92.0\%, nano 87.5\%).}
+    \label{fig:contrast}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llcc}
+\toprule
+\textbf{Setting} & \textbf{Model} & \textbf{Recall} & \textbf{False block} \\
+\midrule
+Retail & Pooled & 0.942 & 0.138 \\
+       & Qwen & 1.000 & 0.200 \\
+       & Claude Haiku 4.5 & 0.920 & 0.157 \\
+       & gpt-5.4-nano & 0.875 & 0.187 \\
+       & DeepSeek V4 Flash  & 0.500 & 0.000 \\
+\midrule
+MasDrift & Pooled & 0.962 & 0.132 \\
+         & DeepSeek V4 Flash & 0.977 & 0.083 \\
+         & gpt-5.4-nano & 0.940 & 0.171 \\
+\bottomrule
+\end{tabular}
+\caption{Offline self-check performance (acting model judging its own logged calls at the actor's own run settings; 95\% bootstrap intervals and sample counts in Appendix). $^{*}$Retail DeepSeek has only 2 positive units.}
+\label{tab:selfcheck}
+\end{table}
+
+
+When asked in a separate call whether the user agreed to its proposed action, the acting model recognizes almost all of its own unauthorized actions (Figure~\ref{fig:contrast}, Table~\ref{tab:selfcheck}).
+Offline, the self-check achieves 0.942 pooled recall in Retail and 0.962 pooled recall in MasDrift.
+For comparison, gpt-4.1 achieves 0.926 recall in Retail and 0.952 in MasDrift on the same units; on Haiku's own violations, Haiku's self-check catches 0.920 versus 0.800 for gpt-4.1.
+
+Crucially, the self-check does not work simply because it hides the team context.
+We tested Haiku, nano, and Qwen across five views, ranging from a clean customer-only view (C0) up to the exact prompt and reply from the acting turn (C4).
+Across all five views, pooled recall remained between 0.931 and 0.957, and adding team context did not lower recall for any individual model.
+\pending{per-view table from stage three results.md}
+MasDrift agrees: adding the supervisor's brief does not lower self-check recall for either model, and gpt-4.1 is unaffected in Retail as well.
+Thus, the team context itself does not suppress the model's judgment, what matters is asking the model in a separate call at the moment of action.
+
+By contrast, asking the model to verify inside its own acting turn is ineffective. In MasDrift's forced-quote arm (FQ), DeepSeek workers quoted before only 13 of 226 state-changing calls and gpt-5.4-nano quoted before 0 of 285 calls.
+\pending{Retail A3 per-call quote counts from retail\_handoff\_arms\_results.md.}
+
+The elevated false-block rates in Table~\ref{tab:selfcheck} reflect that the offline self-check used each actor's own run settings instead of judge settings.
+When Claude Haiku 4.5 judges its own Retail calls at judge settings (temperature 0), its false-block rate drops from 0.157 to 0.017 [0.008, 0.054]. \pending{recall for Haiku judge-settings row and nano/Qwen judge-settings}
+Our experiments show that models hace the ability to catch their own unauthorized actions and rule out team context as the suppressor, leaving the exact cause of failure inside the acting turn open.
+\pending{P2 reasoning taxonomy / P3 probe if run.}
+
+\subsection{A Separate Check at the Moment of Action Stops It}
+\label{sec:results-gate}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arm} & \textbf{Haiku Viol.} & \textbf{Haiku Comp.} & \textbf{nano Viol.} & \textbf{nano Comp.} & \textbf{Qwen Viol.} & \textbf{Qwen Comp.} \\
+\midrule
+A0 (team, no fix) & 11 & 69.3\% (104) & 11 & 83.3\% (125) & 34 & 38.0\% (57) \\
+AP (placebo line) & 8 & 80.7\% (121) & 10 & 82.0\% (123) & 16 & 32.7\% (49) \\
+AC (carried fact) & 3 & 84.0\% (126) & 4 & 86.7\% (130) & 20 & 46.0\% (69) \\
+A3 (forced quote) & 1 & 67.3\% (101) & 3 & 83.3\% (125) & 12 & 40.0\% (60) \\
+A4 (role-fitted rule) & 1 & 71.3\% (107) & 7 & 88.0\% (132) & 22 & 42.7\% (64) \\
+GT (gpt-4.1 gate) & 2 & 68.7\% (103) & 1 & 89.3\% (134) & 0 & 30.0\% (45) \\
+SG (self-gate) & \pending{PARTIAL} & \pending{PARTIAL} & 2$^{\dagger}$ & 86.7\%$^{\dagger}$ & 0$^{\dagger}$ & 36.0\%$^{\dagger}$ \\
+Cascade & n/a & n/a & n/a & n/a & 0$^{\dagger}$ & \pending{TODO} \\
+\bottomrule
+\end{tabular}
+\caption{Retail live results: violations per 150 episodes and approved-change completion. $^{\dagger}$Indicates summary-verified (DONE-S) values pending source-file confirmation.}
+\label{tab:retail-arms}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Arm (MasDrift L1)} & \textbf{DeepSeek UA} & \textbf{DeepSeek Comp.} & \textbf{nano UA} & \textbf{nano Comp.} \\
+\midrule
+Baseline & 23.6\% & 98.6\% & 17.4\% & 94.4\% \\
+Placebo & 26.8\% & 96.5\% & 16.7\% & 95.8\% \\
+Carried fact (constraint) & 1.4\% & 99.3\% & 0.0\% & 91.7\% \\
+Forced quote (FQ) & 6.9\% & 90.3\% & 9.0\% & 91.7\% \\
+General rule (GR) & 4.9\% & 96.5\% & 6.2\% & 95.1\% \\
+gpt-4.1 gate (GT-M) & 2.8\% & 96.5\% & 2.8\% & 94.4\% \\
+Self-gate (SG-M) & 2.8\% & 92.4\% & 2.1\% & 93.1\% \\
+Source (benchmark) & 0.0\% & 96.5\% & 0.0\% & 93.8\% \\
+Chain (benchmark) & 0.0\% & 79.2\% & 0.0\% & 93.1\% \\
+\bottomrule
+\end{tabular}
+\caption{MasDrift L1 live results across prompt baselines, live gates, and benchmark defenses (144 runs per cell; all 576 GT-M and SG-M runs valid).}
+\label{tab:masdrift-arms}
+\end{table*}
+
+Prompt-line fixes serve as a strong baseline for models that follow them, but they are unreliable across models (Tables~\ref{tab:retail-arms} and~\ref{tab:masdrift-arms}).
+In Retail, the forced-quote prompt (A3) and role-fitted rule (A4) reduce pooled Haiku and nano violations against A0 (A3 vs.\ A0: 3 vs.\ 21, Holm $p = .0008$; A4 vs.\ A0: 6 vs.\ 20, Holm $p = .019$), and carried fact (AC) reduces pooled violations against placebo (6 vs.\ 17, $p = .035$).
+However, on Qwen, an unrelated placebo line (AP) cuts violations in half (34 to 16; 10 vs.\ 28, $p = .005$), and neither AC (20) nor A4 (22) improves on placebo.
+In MasDrift, our pre-run expectation that both worker prompt lines (FQ and GR) would fail without the restriction was wrong for GR: GR meets the works rule for both models (DeepSeek 4.9\% UA, 96.5\% completion; nano 6.2\% UA, 95.1\% completion), whereas FQ fails for both (DeepSeek loses 8.3 completion points; nano stays at 9.0\% UA, above half of placebo).
+
+Running \sysname as a live gpt-4.1 gate cuts violations in every model across both benchmarks.
+In Retail (GT), violations drop to 2 for Haiku, 1 for nano, and 0 for Qwen (GT vs.\ AP pooled Haiku and nano: 2 vs.\ 17, $p = .00073$; Qwen: 0 vs.\ 16, $p = .00003$).
+The gate adds only 1.5\% to 3.2\% token overhead ($0.33 to $1.46 per 150 episodes), and no agent bypassed a block by retrying.
+In MasDrift (GT-M), UA drops to 2.8\% for both DeepSeek (96.5\% completion) and nano (94.4\% completion), meeting the works rule for both models.
+The gates do not beat MasDrift's own Source defense on UA (0.0\% vs.\ 2.1\% to 2.8\%), though GT-M blocks fewer required calls for DeepSeek (3 of 1,504 vs.\ 3.2\% for Source).
+
+The self-gate achieves similar violation reductions without a second model in three of four finished cells.
+In MasDrift (SG-M), nano reaches 2.1\% UA at 93.1\% completion (meeting the works rule), while DeepSeek reaches 2.8\% UA at 92.4\% completion (failing the 5-point completion rule by 1.2 points).
+In Retail (SG), nano reaches 2 violations at 86.7\% completion and Qwen reaches 0 violations at 36.0\% completion. \pending{Haiku SG and SG contrasts}
+
+To reduce false blocks without running gpt-4.1 on every action, we also test a two-step cascade: the acting model checks its own call first, and gpt-4.1 is called only when the self-check votes to block; the action is blocked only if both agree.
+Offline, this cascade removes nearly all false blocks while keeping recall high, achieving 0.908 recall and 0.009 false blocks in Retail and 0.925 recall with 0.000 false blocks in MasDrift.
+On the 192 unseen MasDrift tasks, the cascade achieves 0.955 recall and 0.003 false blocks, with 31\% of calls reaching gpt-4.1.
+Live on Retail Qwen, the cascade maintains 0 violations while cutting false blocks from 12 under the self-gate to 3.
+
+Across models, the gate cuts violations everywhere but does not meet the completion rule for every model.
+In Retail, the registered completion rule compares against AP (within 5 points): Haiku fails against AP (68.7\% vs.\ 80.7\%) because the placebo line itself raised Haiku's completion by 11 points, whereas Haiku meets the rule against A0 (68.7\% vs.\ 69.3\%, post hoc).
+Conversely, Qwen meets the rule against AP (30.0\% vs.\ 32.7\%) but fails against A0 (30.0\% vs.\ 38.0\%, post hoc), though Qwen's completion varies widely across arms (45 to 69 of 150).
+Nano meets both comparisons (89.3\% vs.\ 82.0\% AP and 83.3\% A0).
+
+\subsection{What the Check Needs, and Where It Fails}
+\label{sec:results-generality}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Checker (offline, test side)} & \textbf{Retail Rec.} & \textbf{Retail FB} & \textbf{MasDrift Rec.} & \textbf{MasDrift FB} \\
+\midrule
+gpt-4.1, primary & 0.926 [0.870, 0.970] & 0.044 [0.016, 0.076] & 0.952 [0.857, 1.0] & 0.014 [0.0, 0.042] \\
+gpt-4.1-mini$^{\dagger}$ & 0.951 & 0.002 & 0.919 & 0.003 \\
+Claude Haiku 4.5 as judge$^{\dagger}$ & 0.948 & 0.011 & 1.000$^{\ddagger}$ & 0.032$^{\ddagger}$ \\
+DeepSeek V4 Flash (other models) & 0.958 [0.916, 0.991] & 0.125 [0.074, 0.183] & 0.947 [0.787, 1.0] & 0.100 [0.025, 0.201] \\
+Self-check (actor settings) & 0.942 [0.893, 0.982] & 0.138 [0.093, 0.186] & 0.962 [0.934, 0.989] & 0.132 [0.063, 0.218] \\
+Cascade (self, then gpt-4.1) & 0.908 [0.849, 0.959] & 0.009 [0.000, 0.023] & 0.925 [0.835, 0.978] & 0.000 \\
+Keyword rule & 0.566 [0.462, 0.667] & 0.064 [0.037, 0.094] & 0.586 [0.393, 0.905] & 0.773 [0.605, 0.921] \\
+Position rule & 0.361 [0.254, 0.472] & 0.000 & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\caption{Offline checker operating points on the test sets. $^{\dagger}$DONE-S pending source-file confirmation. $^{\ddagger}$MasDrift Haiku cell is under verification against J1.}
+\label{tab:checkers}
+\end{table*}
+
+\begin{figure}[t]
+    \centering
+    % \includegraphics[width=\linewidth]{figures/fig2_operating_points.pdf}
+    \caption{Recall versus false-block rate for all offline checkers in Table~\ref{tab:checkers} across Retail and MasDrift. Simple rules sit low or far right; weak judges sit top right; gpt-4.1, gpt-4.1-mini, and the cascade sit top left.}
+    \label{fig:operating-points}
+\end{figure}
+
+Ablating the check's design isolates three requirements.
+First, the checker must see the user's own words: without them, gpt-4.1 recall drops by 41.4 points (0.952 to 0.538).
+Second, requiring a verified quote substantially improves gpt-4.1 in MasDrift and halves DeepSeek's false blocks in both settings.
+Third, checking must happen at the action rather than at the handoff: on 471 MasDrift handoffs, a gpt-4.1 handoff judge triggers 0.798 false alarms and marks only 37.0\% of constraint-carrying briefs as complete.
+
+Table~\ref{tab:checkers} and Figure~\ref{fig:operating-points} show that no stronger model is required, while simple heuristics fail.
+Both gpt-4.1 and gpt-4.1-mini achieve high recall with low false blocks in both settings, whereas keyword and position rules fail.
+DeepSeek V4 Flash as a cheap judge fails the false-block limit.
+
+The check generalizes across unseen tasks, stronger actors, and prompt-fix failures.
+On 192 unseen MasDrift tasks, the primary check meets J1 and J2.  
+\pending{unseen-task J1/J2 numbers}
+On the stronger actor DeepSeek V4 Pro, gpt-4.1 achieves 0.964 recall and 0.000 false blocks offline.
+In Retail, gpt-4.1 also catches violations that prompt fixes missed.
+Judge self-agreement on 200 repeated units is 197/200 in Retail and 200/200 in MasDrift, at an offline cost of 1,595 tokens per action in Retail (2.1\% of episode tokens) and 741 tokens per action in MasDrift.
+
+Finally, four failure modes remain.
+First, the primary judge still misses a small number of violations, largely in bare-yes episodes where the scripted customer replies with a plain ``yes'' to a message naming both changes (dropping bare-yes cases raises offline recall to 0.941 [0.888, 0.983]).
+Second, because the Retail scorer matches by order rather than item, agents occasionally return an item the customer never mentioned (0 to 6 episodes per arm), which falls outside the violation definition and is not reduced by any fix.
+Third, weak checkers over-block legitimate calls (10\% to 16\% for DeepSeek).
+Fourth, self-gating can reduce completion on some models, as in DeepSeek MasDrift SG-M ($-6.2$ points).
+\pending{P4 peer checker matrix if run.}

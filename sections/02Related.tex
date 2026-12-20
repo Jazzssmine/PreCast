@@ -1,17 +1,22 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Multi-agent collaboration and performance prediction.}
-Frameworks such as AutoGen and MetaGPT organize LLM agents through conversation, specialized roles, and structured workflows~\cite{wu2023autogen,hong2024metagpt}. Multi-agent debate uses exchanges between model instances to improve factuality and reasoning~\cite{du2023improving}. These approaches make communication and division of labor central to system design. Recent work also predicts when collaboration improves performance using solo capability and empirical coordination metrics~\cite{kim2026capable}.
-\textsc{PreCast} investigates the predictive value of a specific measurement: an individual agent's performance under controlled teammate context. It combines these measurements with ordinary solo evaluation to forecast executable outcomes of unseen teams, with predictions fixed before the target teams interact.
+\paragraph{Multi-agent failures and benchmarks}
+Interactive benchmarks such as $\tau$-bench~\citep{yao2024tau} evaluate tool-agent-user interactions under task and policy requirements, while CooperBench~\citep{khatua2026cooperbench} exposes communication and coordination failures when agents collaborate in a shared repository.
+To organize these errors, MAST~\citep{cemri2026multi} categorizes multi-agent trajectory failures into system design, inter-agent misalignment and task verification.
+\citet{kim2026capable} further show that collaboration becomes less beneficial as individual models become more capable and coordination costs increase.
+Moreover, MasDrift~\citep{xu2026masdrift} points out that unauthorized actions increase as agents are organized into larger teams and deeper hierarchies.
+While these works measure team performance or catalog failures, we identify where user approval breaks down and evaluate a check at the moment of action.
 
-\paragraph{Interactive evaluation and multi-agent failure analysis.}
-AgentBench evaluates LLM agents across interactive environments, while $\tau$-bench studies tool--agent--user interaction under task and policy requirements~\cite{liu2024agentbench,yao2024tau}. CooperBench evaluates collaborative coding, exposing difficulties in communication and coordination when agents implement separate features in a shared repository~\cite{khatua2026cooperbench}.
-MAST organizes failures in multi-agent trajectories into categories including system design, inter-agent misalignment, and task verification~\cite{cemri2026multi}. These benchmarks and analyses provide executable outcomes and behavioral distinctions for studying team reliability. \textsc{PreCast} connects individual measurements to predictions of those outcomes. Its evaluation covers implementation correctness and authorization compliance, testing whether controlled probes add predictive information beyond solo-performance and model-identity baselines.
+\paragraph{Context lost at handoff and response to peer context.}
+Prior work on sycophancy shows that language models change their responses to match a user's expressed views~\citep{sharma2024towards}, and the studies of multi-agent debate find that agents abandon correct answers after facing incorrect peer reasoning~\citep{wynn2025talk}.
+In other scenarios like tool usage, \citet{debenedetti2024agentdojo} evaluates how agents follow instructions arriving from unfaithful external sources.
+\citet{wang2026facts} also documents boundary metadata collapse, where factual task details transfer across agents while governing rules are dropped .
+We build on these findings by showing that unauthorized actions arise not only when approval conditions are lost at handoff, but also when those conditions reach the acting agent and are suppressed by the surrounding team context.
 
-\paragraph{Behavioral elicitation and responses to peer context.}
-Model-written evaluations systematically elicit specific language-model behaviors~\cite{perez2023discovering}, while research on sycophancy examines how responses change with a user's expressed views~\cite{sharma2024towards}. Studies of multi-agent debate further show that agents can abandon correct answers after encountering incorrect peer reasoning~\cite{wynn2025talk}.
-AgentDojo evaluates prompt-injection attacks and defenses in tool-using environments, examining how agents respond to instructions encountered through external sources~\cite{debenedetti2024agentdojo}. Together, these directions motivate controlled evaluation of sensitivity to conversational context and instruction sources. \textsc{PreCast} applies this approach to agents performing assigned work under fixed peer plans, messages, or intermediate artifacts. It then tests whether these measurements predict outcomes in teams that generate their own interactions. A budget-matched repeated-solo comparison assesses the predictive value of teammate context relative to additional ordinary evaluation.
 
-\paragraph{Runtime safeguards and prospective risk assessment.}
-AgentSpec specifies and enforces runtime constraints on agent actions~\cite{wang2026agentspec}. SABER introduces safeguards around consequential state-changing steps, including verification and targeted reflection~\cite{cuadron2025saber}. These methods intervene during execution to improve safety and reliability. \textsc{PreCast} addresses an earlier evaluation stage: estimating team failure risk from measurements collected before the target team runs. Prospective forecasts can inform choices of agents, roles, and interaction protocols alongside runtime protections. Our evaluation measures forecast quality together with task completion and cost, providing evidence for assessing the usefulness of individual behavioral measurements in team design.
+\paragraph{Runtime safeguards and judges.}
+Several methods guard actions at runtime:
+\citet{wang2026agentspec} specify and enforce customizable runtime rules on agent actions, while \citet{cuadron2025saber} safeguard mutating steps through verification and targeted reflection.
+Other approaches rely on external guard models or in-context self-verification to filter erroneous or unsafe outputs before execution.
+In contrast, \sysname verifies each proposed action in a separate call tied strictly to the user's quoted words, requiring no developer-written policy.

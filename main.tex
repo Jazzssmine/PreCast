@@ -83,23 +83,23 @@
 %\usepackage[disable,textsize=tiny]{todonotes}
 \usepackage[textsize=tiny]{todonotes}
 
-\title{Predict MAS failure from single agent behavior}
+\title{Who Said Yes? LLM Agent Teams Act Without the User's Approval}
 
 \newif\ifcomments
 \commentstrue        % show comments
 % \commentsfalse     % hide comments (e.g., for submission)
+\newcommand{\sysname}{\textsc{ActCheck}}
 
 
-\newcommand{\ali}[1]{\textcolor{orange}{[ali: #1]}}
-\newcommand{\varun}[1]{\textcolor{red}{[Varun: #1]}}
 \newcommand{\yian}[1]{\textcolor{blue}{[yian: #1]}}
 \newcommand{\hs}[1]{\textcolor{violet}{[hari: #1]}}
 \newcommand{\rs}{r_s}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
 \author{%
   % Yian Wang,~
-  % Ali Ebrahimpour-Boroojeny,~
+  % Agam Goyal,~
+  % Eshwar Chandrasekharan,~
   % Hari Sundaram,~ 
-  % Varun Chandrasekaran 
   % \\[0.5em]
   % % Siebel School of Computing and Data Science \\
   % University of Illinois Urbana-Champaign \\
@@ -113,7 +113,9 @@
 \input{sections/00Abstract}
 \input{sections/01Intro}
 \input{sections/02Related}
-\input{sections/04result}
+\input{sections/03setup}
+\input{sections/04check}
+\input{sections/05result}
 \section*{Limitations}
 \section*{Acknowledgments}
 \newpage

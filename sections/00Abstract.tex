@@ -1,10 +1,13 @@
 \begin{abstract}
-In multi-agent systems, the agent that executes a state-changing action is often not the agent that heard the user.
-Across two sets of datasets, we find that delegated teams often take actions the user did not approve while solo agents rarely do. 
-In MasDrift, the ratio of unauthorized actions rise from 0.0\% for a single agent to 20.5\% in a one-level hierarchy and 48.0\% in a three-level hierarchy (L3). In a delegated retail workflow, teams commit 22 violations across 300 episodes compared to 6 for solo agents.
-Tracing these failures reveals two distinct routes: either the user's approval condition never reaches the acting agent, or it reaches the agent and is ignored.
-Prompt-level interventions are uneven, helping models that follow them while leaving others prone to violations.
-In contrast, when the acting model is queried in a separate call that sees only the user's words, it catches most of its own unauthorized actions.
-Running this quote-tied check (\sysname) as a live gate at the moment of action reduces violations to \textcolor{red}{pending live gate violations} while keeping approved-change completion at \textcolor{red}{pending live gate completion}, and generalizes across a stronger actor, a same-tier judge, and 192 unseen tasks (\textcolor{red}{pending stage 3 generality summary}).
-
+When language model agents delegate tasks, is preserving the user's instructions enough to prevent unauthorized actions?
+In a one-level hierarchy on MasDrift, giving workers the original request reduced the share of runs with an unauthorized action from 20.5\% to 1.0\%.
+In our retail study, customers approved only one of two proposed changes.
+Teams made the unapproved change in 22 of 300 episodes, compared with 6 of 300 for agents working alone.
+A separate audit found the customer's exact reply in the acting specialist's prompt in 22 of 24 violations.
+We then tested whether the same model could catch its own errors.
+Our procedure, \sysname{}, asks the acting model in a separate call to quote the words authorizing each proposed action.
+It blocks the action unless the model approves it and the quote appears verbatim in the user's messages.
+On replay, this check blocked 94.2\% of unauthorized tool calls in retail and 96.2\% in MasDrift.
+Retail recall exceeded 93\% even with the full team context.
+In live MasDrift runs, checking before execution brought the violation rate below 3\% for both models, with task completion falling by up to 6.2 percentage points.
 \end{abstract}

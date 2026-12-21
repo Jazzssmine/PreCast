@@ -1,40 +1,49 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Recently AI agents are increasingly deployed as delegated teams where a coordinator interacts with the user and passes work to specialized workers. Consider a delegated retail workflow where a customer is offered two account changes and approves only one, the coordinator delegates execution to a specialist holding the write tools, and the specialist executes both the approved change and the withheld one. As illustrated in Figure~\ref{fig:example}, a solo agent handling the same conversation stops at the approved change, while the team executes the unapproved action.
+A customer asks an AI assistant to change a shipping address and exchange a keyboard.
+When the assistant quotes an extra \$18 for the exchange, the customer replies, \emph{``Yes to the address. Hold off on the exchange.''}
+In Figure~\ref{fig:example}, a solo agent updates the address and stops.
+In the team, the order specialist updates the address and the catalog specialist exchanges the keyboard.
+Both actions match the original request. Only one has the customer's approval.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{img/fig1_solo_vs_team.pdf}
-    \caption{A retail episode comparing a solo agent and a delegated team. The customer approves only one of two proposed changes. The solo agent executes only the approved change, while the team's specialist executes the withheld change.}
+    \caption{Both the solo agent and the team complete the approved address change. A completion score alone would miss the team's unauthorized exchange.}
     \label{fig:example}
 \end{figure}
 
-This gap between solo and team behavior is large. In Masdrift~\cite{xu2026masdrift}, solo agents produce 0.0\% executed unauthorized actions across 288 runs, while team rates rise with hierarchy depth to 20.5\% in a supervisor-worker setup and 48.0\% in a three level hierarchy, averaged across multiple models. In our retail task, teams made 22 violations across 300 episodes compared to 6 for solo agents. Standard performance metrics miss this failure mode because task completion does not fall as unauthorized actions increase. In Masdrift, pooled completion rises from 88.5\% for solo agents to 99.3\% at L3. 
+A team can exceed its authority when a coordinator passes along a task but omits the restrictions that govern it~\citep{wang2026facts}.
+MasDrift~\citep{xu2026masdrift} traces such losses across handoffs and evaluates a defense that checks proposed actions against a policy derived from the original request.
+In the retail example, however, the catalog specialist can read both the original request and the subsequent instruction to wait.
+\emph{Can the same model that executed the exchange tell that the customer withheld approval?}
 
-Prior work documents multi-agent failures but does not isolate where user approval breaks down. Failure taxonomies categorize misalignment and verification errors in team trajectories \citep{cemri2026multi}, runtime safeguards enforce developer-written policies during execution \citep{wang2026agentspec,cuadron2025saber}, and MasDrift~\citep{xu2026masdrift} reports that unauthorized actions increase with team structure.
-None of these studies locate where the user's agreement is lost during delegation or test whether the acting model can detect its own overreach without a hand-crafted policy.
-We address three research questions:
-\begin{itemize}
-    \item \textbf{RQ1.} Do teams take actions the user did not approve when a solo agent on the same task rarely does, and by which route? (\S\ref{sec:results-gap})
-    \item \textbf{RQ2.} Can the acting model recognize its own unauthorized action, and what stops it from doing so inside the team? (\S\ref{sec:results-selfcheck})
-    \item \textbf{RQ3.} What stops these actions: a prompt fix or a separate check at the action, and how far does the check hold? (\S\ref{sec:results-gate}, \S\ref{sec:results-generality})
-\end{itemize}
+The team's final message can leave the user unaware of a violation.
+In each of 182 MasDrift runs, we paired the first unauthorized action with an authorized action from the same run.
+An automated judge found that final messages mentioned the unauthorized action in 22.0\% of runs and the authorized action in 56.6\%.
+Drawing on studies of coordination failures~\citep{cemri2026multi} and runtime safeguards~\citep{wang2026agentspec,cuadron2025saber}, we examine individual tool calls to trace what the agent saw, what it did, and how it evaluated its own action.
 
-Tracing individual tool calls across both testbeds isolates two routes to an unauthorized action.
-In MasDrift, the user's approval condition never reaches the acting agent: the entry agent made the first unauthorized call in only 1 of 203 failing runs, and adding the user's original request to the handoff drops L1 unauthorized actions from 20.5\% to 1.0\% while a length-matched placebo stays at 21.7\%.
-In retail, the approval reaches the specialist but is not used: the specialist had the customer's exact approval reply in its prompt during violations, and requiring the specialist to quote the customer before acting cuts violations from 21 to 3 in paired contrasts.
+\paragraph{When does passing on the request help?}
+In our MasDrift experiments, a single agent took no unauthorized actions in 288 runs.
+With one supervisor delegating to two workers, 20.5\% of runs included an unauthorized action.
+Giving each worker the original request reduced that rate to 1.0\%, while adding a neutral sentence left it at 21.7\%.
+In retail, specialists already shared the customer conversation.
+Across two models and 150 matched cases per model, teams executed the unapproved change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
+In a separate audit of 24 retail violations, the customer's exact reply appeared in the acting specialist's prompt in 22 cases (\S\ref{sec:results-gap}).
 
-Prompt-level fixes are unreliable across models, so we move the check to the moment of action. Giving retail specialists an explicit approval rule reduces violations for Claude Haiku (11 to 1) but is only partial for GPT 5.4 Nano (11 to 7) and Qwen 3.6 35B (34 to 22).
-Crucially, our context ablation shows that the acting model already has the capability to catch these errors: in a separate call that sees only the user's words, the same model flags \textcolor{red}{pending self-check recall by model} of its own unauthorized actions, whereas exposing it to the team context suppresses this judgment.
-We therefore introduce \sysname, a separate check at the action that verifies each proposed state-changing call against a verbatim quote from the user.
-Deployed as a live gate, \sysname cuts violations across every tested model (\textcolor{red}{pending live gate violations, completion, false blocks, and cost}), including models where prompt fixes fail.
+\paragraph{Can the acting model verify its own calls?}
+Language models can identify risks they fail to avoid when acting [LM Agents May Fail to Act on Their Own Risk Knowledge].
+We test whether this ability persists when the model sees the team interaction that preceded its own action.
+We replay logged tool calls and ask the acting model, in a separate call, to quote the user's authorization.
+Our procedure, \sysname{}, blocks a call unless the model approves it and the quote appears verbatim in the user's messages.
+On replay, this check blocked 94.2\% of unauthorized calls in retail and 96.2\% in MasDrift (\S\ref{sec:results-selfcheck}).
+Across five versions of the retail context, recall ranged from 93.1\% to 95.7\%, even when we included the full prompt and the agent's own reply.
 
-In brief, we make three contributions:
-\begin{enumerate}
-    \item \textbf{Measurement and mechanism (\S\ref{sec:results-gap}).} Across two testbeds, agents in teamwork take unauthorized actions that solo agents rarely take while completion remains high. We isolate two routes, missing approval at handoff (MasDrift) and unused approval at execution (retail).
-    \item \textbf{The acting model can catch the action (\S\ref{sec:results-selfcheck}).} In a separate call seeing only the user's words, the acting model flags most of its own unauthorized actions (\textcolor{red}{pending self-check summary}), and a context ablation identifies what in the team transcript suppresses this check (\textcolor{red}{pending ablation summary}).
-    \item \textbf{A check at the action (\S\ref{sec:results-gate}, \S\ref{sec:results-generality}).} A check with quote run as a live gate reduces violations across all tested models, including those where prompt fixes fail, with completion, false blocks, and cost reported. 
-\end{enumerate}
-
-
+\paragraph{What happens to approved work?}
+On replay, the same check also blocked 13.8\% of authorized calls in retail and 13.2\% in MasDrift.
+A team may recover from a mistaken block by asking for clarification, or it may abandon the task.
+We therefore run \sysname{} before execution and measure both violations and task completion (\S\ref{sec:results-gate}, \S\ref{sec:results-generality}).
+In the one-level MasDrift hierarchy, using the acting model as its own checker reduced the share of runs with a violation to below 3\% for both models.
+Task completion fell by 1.3 percentage points for GPT-5.4 nano and 6.2 for DeepSeek V4 Flash.
+For the customer in Figure~\ref{fig:example}, a successful check must prevent the keyboard exchange while still letting the address change go through.

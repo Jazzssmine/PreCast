@@ -1,22 +1,28 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Multi-agent failures and benchmarks}
-Interactive benchmarks such as $\tau$-bench~\citep{yao2024tau} evaluate tool-agent-user interactions under task and policy requirements, while CooperBench~\citep{khatua2026cooperbench} exposes communication and coordination failures when agents collaborate in a shared repository.
-To organize these errors, MAST~\citep{cemri2026multi} categorizes multi-agent trajectory failures into system design, inter-agent misalignment and task verification.
-\citet{kim2026capable} further show that collaboration becomes less beneficial as individual models become more capable and coordination costs increase.
-Moreover, MasDrift~\citep{xu2026masdrift} points out that unauthorized actions increase as agents are organized into larger teams and deeper hierarchies.
-While these works measure team performance or catalog failures, we identify where user approval breaks down and evaluate a check at the moment of action.
+\paragraph{Authorization under delegation.}
+Studies of agent teams document coordination costs~\citep{kim2026capable}, conflicts over shared code~\citep{khatua2026cooperbench}, and verification failures~\citep{cemri2026multi}.
+A handoff can preserve task details while dropping restrictions on their use~\citep{wang2026facts}.
+MasDrift~\citep{xu2026masdrift} measures both constraint loss across handoffs and unauthorized execution.
+Its Source defense checks calls against a policy derived from the original request, while Chain passes the policy along with the task.
+We compare \sysname{} with both defenses on MasDrift.
+In retail, we ask whether violations persist when specialists see the customer's partial approval.
 
-\paragraph{Context lost at handoff and response to peer context.}
-Prior work on sycophancy shows that language models change their responses to match a user's expressed views~\citep{sharma2024towards}, and the studies of multi-agent debate find that agents abandon correct answers after facing incorrect peer reasoning~\citep{wynn2025talk}.
-In other scenarios like tool usage, \citet{debenedetti2024agentdojo} evaluates how agents follow instructions arriving from unfaithful external sources.
-\citet{wang2026facts} also documents boundary metadata collapse, where factual task details transfer across agents while governing rules are dropped .
-We build on these findings by showing that unauthorized actions arise not only when approval conditions are lost at handoff, but also when those conditions reach the acting agent and are suppressed by the surrounding team context.
+\paragraph{Completion and disclosure.}
+$\tau$-bench scores completion against a target database state~\citep{yao2024tau}.
+AuthorizationBench shows that agents can reach a goal through unauthorized actions [Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent Authorization Alignment].
+FIDA-Bench examines which deviations agents disclose in their final messages [Did Your Agent Tell You? Evaluating Deviation Disclosure in LLM Agents].
+We pair authorized and unauthorized actions within each run to test whether teams mention them equally often in their final messages.
 
+\paragraph{Verifying one's own actions.}
+In a separate call, a model can flag risks in an action it proposed [LM Agents May Fail to Act on Their Own Risk Knowledge].
+Since models sometimes adopt a user's views~\citep{sharma2024towards} or follow a peer's incorrect reasoning~\citep{wynn2025talk}, we ask whether verification depends on removing team context.
+We replay each retail call with the same authorization question across five views, from the customer conversation to the acting model's full prompt and original reply.
 
-\paragraph{Runtime safeguards and judges.}
-Several methods guard actions at runtime:
-\citet{wang2026agentspec} specify and enforce customizable runtime rules on agent actions, while \citet{cuadron2025saber} safeguard mutating steps through verification and targeted reflection.
-Other approaches rely on external guard models or in-context self-verification to filter erroneous or unsafe outputs before execution.
-In contrast, \sysname verifies each proposed action in a separate call tied strictly to the user's quoted words, requiring no developer-written policy.
+\paragraph{Runtime safeguards.}
+AgentDojo studies actions induced by malicious tool outputs~\citep{debenedetti2024agentdojo}. Our agents can exceed their authority even without an attacker.
+AgentSpec enforces developer-defined rules~\citep{wang2026agentspec}, and SABER combines verification and reflection before actions that change external state~\citep{cuadron2025saber}.
+In coding agents, making permissions explicit improves judgments on recorded actions [Explicit authorization scope improves LLM-based permission checking in coding agents].
+In \sysname{}, the model judges whether the user authorized the action. The harness separately checks that the supporting quote appears verbatim in the user's messages.
+We measure false blocks on replay and task completion under live enforcement.

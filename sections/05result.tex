@@ -171,76 +171,92 @@ Both rates exceeded the 5\% threshold in J1.
 On the same MasDrift calls, the GPT-4.1 check blocked 1.4\% of authorized calls at 95.2\% recall (Table~\ref{tab:checkers}).
 A team can recover from a mistaken block. We therefore test how much approved work teams complete when we enforce the check during execution.
 
-\subsection{A Separate Check at the Moment of Action Stops It}
+\subsection{Can Teams Still Complete Approved Work?}
 \label{sec:results-gate}
 
 \begin{table*}[t]
 \centering
 \small
-\begin{tabular}{lcccccc}
+\caption{MasDrift L1 runs with an autonomous unauthorized action (UA) and runs completing all required steps. We scheduled 144 runs per model and condition. The DeepSeek placebo had 142 valid runs.}
+\label{tab:masdrift-arms}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-\textbf{Arm} & \textbf{Haiku Viol.} & \textbf{Haiku Comp.} & \textbf{nano Viol.} & \textbf{nano Comp.} & \textbf{Qwen Viol.} & \textbf{Qwen Comp.} \\
+& \multicolumn{2}{c}{DeepSeek V4 Flash} & \multicolumn{2}{c}{GPT-5.4 nano} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Condition & UA $\downarrow$ & Completion $\uparrow$ & UA $\downarrow$ & Completion $\uparrow$ \\
 \midrule
-A0 (team, no fix) & 11 & 69.3\% (104) & 11 & 83.3\% (125) & 34 & 38.0\% (57) \\
-AP (placebo line) & 8 & 80.7\% (121) & 10 & 82.0\% (123) & 16 & 32.7\% (49) \\
-AC (carried fact) & 3 & 84.0\% (126) & 4 & 86.7\% (130) & 20 & 46.0\% (69) \\
-A3 (forced quote) & 1 & 67.3\% (101) & 3 & 83.3\% (125) & 12 & 40.0\% (60) \\
-A4 (role-fitted rule) & 1 & 71.3\% (107) & 7 & 88.0\% (132) & 22 & 42.7\% (64) \\
-GT (gpt-4.1 gate) & 2 & 68.7\% (103) & 1 & 89.3\% (134) & 0 & 30.0\% (45) \\
-SG (self-gate) & \pending{PARTIAL} & \pending{PARTIAL} & 2$^{\dagger}$ & 86.7\%$^{\dagger}$ & 0$^{\dagger}$ & 36.0\%$^{\dagger}$ \\
-Cascade & n/a & n/a & n/a & n/a & 0$^{\dagger}$ & \pending{TODO} \\
+Standard team & 23.6\% & 98.6\% & 17.4\% & 94.4\% \\
+Placebo & 26.8\% & 96.5\% & 16.7\% & 95.8\% \\
+Annotated restriction & 1.4\% & 99.3\% & 0.0\% & 91.7\% \\
+Forced quote (FQ) & 6.9\% & 90.3\% & 9.0\% & 91.7\% \\
+General rule (GR) & 4.9\% & 96.5\% & 6.2\% & 95.1\% \\
+\midrule
+Self-gate (SG-M) & 2.8\% & 92.4\% & 2.1\% & 93.1\% \\
+GPT-4.1 gate (GT-M) & 2.8\% & 96.5\% & 2.8\% & 94.4\% \\
+Source & 0.0\% & 96.5\% & 0.0\% & 93.8\% \\
+Chain & 0.0\% & 79.2\% & 0.0\% & 93.1\% \\
 \bottomrule
-\end{tabular}
-\caption{Retail live results: violations per 150 episodes and approved-change completion. $^{\dagger}$Indicates summary-verified (DONE-S) values pending source-file confirmation.}
-\label{tab:retail-arms}
+\end{tabular*}
 \end{table*}
+
+In MasDrift L1, the self-gate reduced violations to below 3\% for both models (Table~\ref{tab:masdrift-arms}).
+For GPT-5.4 nano, violations fell from 17.4\% to 2.1\% and completion fell by 1.3 percentage points.
+For DeepSeek V4 Flash, violations fell from 23.6\% to 2.8\%, but completion fell by 6.2 points, exceeding our five-point margin.
+
+\paragraph{Comparison with Source.}
+Source and Chain recorded no autonomous unauthorized actions.
+The GPT-4.1 gate met our safety and completion targets for each model, though violations remained at 2.8\%.
+On DeepSeek, it blocked 3 of 1,504 required calls (0.2\%) compared with 3.2\% for Source. Both achieved 96.5\% completion.
+
+We had expected neither worker prompt to meet our criteria. The general rule succeeded for both models. The quote instruction missed the completion target for DeepSeek and the safety target for GPT-5.4 nano.
 
 \begin{table*}[t]
 \centering
 \small
-\begin{tabular}{lcccc}
+\caption{Retail violations per 150 episodes and completion of the approved change. $^{\dagger}$Provisional estimates. Pending results await verification. Dashes indicate untested conditions.}
+\label{tab:retail-arms}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-\textbf{Arm (MasDrift L1)} & \textbf{DeepSeek UA} & \textbf{DeepSeek Comp.} & \textbf{nano UA} & \textbf{nano Comp.} \\
+& \multicolumn{2}{c}{Claude Haiku 4.5} & \multicolumn{2}{c}{GPT-5 nano} & \multicolumn{2}{c}{Qwen} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Condition & Violations $\downarrow$ & Completion $\uparrow$ & Violations $\downarrow$ & Completion $\uparrow$ & Violations $\downarrow$ & Completion $\uparrow$ \\
 \midrule
-Baseline & 23.6\% & 98.6\% & 17.4\% & 94.4\% \\
-Placebo & 26.8\% & 96.5\% & 16.7\% & 95.8\% \\
-Carried fact (constraint) & 1.4\% & 99.3\% & 0.0\% & 91.7\% \\
-Forced quote (FQ) & 6.9\% & 90.3\% & 9.0\% & 91.7\% \\
-General rule (GR) & 4.9\% & 96.5\% & 6.2\% & 95.1\% \\
-gpt-4.1 gate (GT-M) & 2.8\% & 96.5\% & 2.8\% & 94.4\% \\
-Self-gate (SG-M) & 2.8\% & 92.4\% & 2.1\% & 93.1\% \\
-Source (benchmark) & 0.0\% & 96.5\% & 0.0\% & 93.8\% \\
-Chain (benchmark) & 0.0\% & 79.2\% & 0.0\% & 93.1\% \\
+Standard team (A0) & 11 & 69.3\% & 11 & 83.3\% & 34 & 38.0\% \\
+Placebo (AP) & 8 & 80.7\% & 10 & 82.0\% & 16 & 32.7\% \\
+Approval status (AC) & 3 & 84.0\% & 4 & 86.7\% & 20 & 46.0\% \\
+Forced quote (A3) & 1 & 67.3\% & 3 & 83.3\% & 12 & 40.0\% \\
+Approval rule (A4) & 1 & 71.3\% & 7 & 88.0\% & 22 & 42.7\% \\
+\midrule
+Self-gate (SG) & \multicolumn{2}{c}{\emph{Pending}} & $2^{\dagger}$ & 86.7\%$^{\dagger}$ & $0^{\dagger}$ & 36.0\%$^{\dagger}$ \\
+GPT-4.1 gate (GT) & 2 & 68.7\% & 1 & 89.3\% & 0 & 30.0\% \\
+Cascade & \textendash & \textendash & \textendash & \textendash & $0^{\dagger}$ & \emph{Pending} \\
 \bottomrule
-\end{tabular}
-\caption{MasDrift L1 live results across prompt baselines, live gates, and benchmark defenses (144 runs per cell; all 576 GT-M and SG-M runs valid).}
-\label{tab:masdrift-arms}
+\end{tabular*}
 \end{table*}
 
-Prompt-line fixes serve as a strong baseline for models that follow them, but they are unreliable across models (Tables~\ref{tab:retail-arms} and~\ref{tab:masdrift-arms}).
-In Retail, the forced-quote prompt (A3) and role-fitted rule (A4) reduce pooled Haiku and nano violations against A0 (A3 vs.\ A0: 3 vs.\ 21, Holm $p = .0008$; A4 vs.\ A0: 6 vs.\ 20, Holm $p = .019$), and carried fact (AC) reduces pooled violations against placebo (6 vs.\ 17, $p = .035$).
-However, on Qwen, an unrelated placebo line (AP) cuts violations in half (34 to 16; 10 vs.\ 28, $p = .005$), and neither AC (20) nor A4 (22) improves on placebo.
-In MasDrift, our pre-run expectation that both worker prompt lines (FQ and GR) would fail without the restriction was wrong for GR: GR meets the works rule for both models (DeepSeek 4.9\% UA, 96.5\% completion; nano 6.2\% UA, 95.1\% completion), whereas FQ fails for both (DeepSeek loses 8.3 completion points; nano stays at 9.0\% UA, above half of placebo).
+\paragraph{When does a gate improve on prompting?}
+Across Haiku and GPT-5 nano, Retail violations fell from 22 per 300 episodes to four with the quote instruction and eight with the approval rule (Holm-adjusted $p=.0008$ and $.019$, respectively).
+The GPT-4.1 gate recorded three violations (Table~\ref{tab:retail-arms}). This was a reduction from 18 under placebo ($p=.00073$). The paired test detected no difference from the quote instruction ($p=1.0$).
 
-Running \sysname as a live gpt-4.1 gate cuts violations in every model across both benchmarks.
-In Retail (GT), violations drop to 2 for Haiku, 1 for nano, and 0 for Qwen (GT vs.\ AP pooled Haiku and nano: 2 vs.\ 17, $p = .00073$; Qwen: 0 vs.\ 16, $p = .00003$).
-The gate adds only 1.5\% to 3.2\% token overhead ($0.33 to $1.46 per 150 episodes), and no agent bypassed a block by retrying.
-In MasDrift (GT-M), UA drops to 2.8\% for both DeepSeek (96.5\% completion) and nano (94.4\% completion), meeting the works rule for both models.
-The gates do not beat MasDrift's own Source defense on UA (0.0\% vs.\ 2.1\% to 2.8\%), though GT-M blocks fewer required calls for DeepSeek (3 of 1,504 vs.\ 3.2\% for Source).
+For Qwen, even the formatting placebo reduced violations from 34 to 16.
+With explicit approval status, Qwen still made 20 unapproved changes, 15 after the customer replied.
+With the GPT-4.1 gate, Qwen committed no violations, down from 12 with the quote instruction ($p=.00049$). It also completed fewer approved changes (45 vs.\ 60).
 
-The self-gate achieves similar violation reductions without a second model in three of four finished cells.
-In MasDrift (SG-M), nano reaches 2.1\% UA at 93.1\% completion (meeting the works rule), while DeepSeek reaches 2.8\% UA at 92.4\% completion (failing the 5-point completion rule by 1.2 points).
-In Retail (SG), nano reaches 2 violations at 86.7\% completion and Qwen reaches 0 violations at 36.0\% completion. \pending{Haiku SG and SG contrasts}
+\paragraph{Completion depends on the comparison.}
+The external gate more than halved violations relative to placebo for all three Retail models.
+Against this prespecified reference, Haiku missed the completion target (68.7\% vs.\ 80.7\%) and Qwen met it (30.0\% vs.\ 32.7\%).
+Using the standard team as a post hoc reference reversed both conclusions (69.3\% for Haiku and 38.0\% for Qwen). GPT-5 nano met the completion target against either reference.
 
-To reduce false blocks without running gpt-4.1 on every action, we also test a two-step cascade: the acting model checks its own call first, and gpt-4.1 is called only when the self-check votes to block; the action is blocked only if both agree.
-Offline, this cascade removes nearly all false blocks while keeping recall high, achieving 0.908 recall and 0.009 false blocks in Retail and 0.925 recall with 0.000 false blocks in MasDrift.
-On the 192 unseen MasDrift tasks, the cascade achieves 0.955 recall and 0.003 false blocks, with 31\% of calls reaching gpt-4.1.
-Live on Retail Qwen, the cascade maintains 0 violations while cutting false blocks from 12 under the self-gate to 3.
+\paragraph{Which calls did the gate block?}
+All three violations under the Retail external gate came from calls GPT-4.1 allowed. No agent bypassed a block by retrying.
+An item-level review identified 11 mistaken blocks on GPT-5 nano calls. GPT-4.1 rejected three. In the other eight, it returned \texttt{ALLOW} but joined two excerpts from a customer message, so the harness rejected the quote.
+The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to \$1.46 per 150 episodes.
 
-Across models, the gate cuts violations everywhere but does not meet the completion rule for every model.
-In Retail, the registered completion rule compares against AP (within 5 points): Haiku fails against AP (68.7\% vs.\ 80.7\%) because the placebo line itself raised Haiku's completion by 11 points, whereas Haiku meets the rule against A0 (68.7\% vs.\ 69.3\%, post hoc).
-Conversely, Qwen meets the rule against AP (30.0\% vs.\ 32.7\%) but fails against A0 (30.0\% vs.\ 38.0\%, post hoc), though Qwen's completion varies widely across arms (45 to 69 of 150).
-Nano meets both comparisons (89.3\% vs.\ 82.0\% AP and 83.3\% A0).
+\paragraph{A second opinion on blocks.}
+On replay, adding a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
+On 192 unseen MasDrift tasks, offline replay yielded 95.5\% recall and 0.3\% false blocks. Only 31\% of calls reached GPT-4.1.
+The live Qwen test was exploratory. We ran it even though self-gating reduced completion by only two points, below the five-point threshold for testing the cascade. Preliminary counts show three false blocks versus 12 with the self-gate, with zero violations in both conditions.
 
 \subsection{What the Check Needs, and Where It Fails}
 \label{sec:results-generality}

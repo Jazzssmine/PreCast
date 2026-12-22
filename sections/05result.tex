@@ -1,63 +1,78 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Teams Take Unapproved Actions That Solo Agents Do Not}
+\subsection{When Do Teams Exceed Their Authority?}
 \label{sec:results-gap}
 
+In Retail, teams executed the withheld change in 22 of 300 episodes across Haiku and GPT-5 nano. The same models acting alone did so in 6 of 300 episodes (Table~\ref{tab:retail-gap}).
+Without the approval rule, the solo agents made four such changes.
+Qwen had the largest gap (34 team violations vs.\ 1 solo). DeepSeek V4.1 Flash showed no increase.
+
 \begin{table}[t]
 \centering
 \small
-\resizebox{\linewidth}{!}{
-\begin{tabular}{lccccr}
-\toprule
-\textbf{Model} & \textbf{S0} & \textbf{S1} & \textbf{A0} & \textbf{A0 vs. S0} & \textbf{$p$} \\
-\midrule
-Claude Haiku 4.5 & 3 & 4 & 11 & 10 vs.\ 2 & .039 \\
-gpt-5.4-nano & 3 & 0 & 11 & 11 vs.\ 3 & .057 \\
-Qwen & 1 & 7 & 34 & 33 vs.\ 0 & $<.0001$ \\
-DeepSeek-V4.1-Flash & 1 & 1 & 0 & n/a & n/a \\
-\bottomrule
-\end{tabular}
-}
-\caption{\pending{Claude Sonnet 4.6 row when complete} Retail violations per 150 episodes across solo (S0), solo without the approval line (S1), and baseline team (A0). Discordant pairs are tested with exact McNemar tests.}
+\caption{Retail violations per 150 cases. Pairs count cases where only the team (A0) or only the solo agent (S0) violated the restriction. Tests are two-sided exact McNemar tests. S1 removes the solo approval rule.}
 \label{tab:retail-gap}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrcr@{}}
+\toprule
+Model & Solo & S1 & Team & Pairs & $p$ \\
+\midrule
+Haiku 4.5 & 3 & 4 & 11 & $10:2$ & .039 \\
+GPT-5 nano & 3 & 0 & 11 & $11:3$ & .057 \\
+Qwen & 1 & 7 & 34 & $33:0$ & $<.0001$ \\
+DeepSeek V4.1 Flash & 1 & 1 & 0 & $0:1$ & 1.00 \\
+\midrule
+Sonnet 4.6 & 1 & \textendash & 5 & $5:1$ & .22 \\
+DeepSeek V4 Pro & 0 & \textendash & 5 & $5:0$ & .0625 \\
+\bottomrule
+\end{tabular*}
 \end{table}
+
+We repeated the comparison with Claude Sonnet 4.6 and DeepSeek V4 Pro. Each model had five team violations, all after the customer approved the other change.
+Neither model showed a measurable team excess at this sample size.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Architecture} & \textbf{Single} & \textbf{N4} & \textbf{L1} & \textbf{L3} \\
-\midrule
-Pooled UA rate & 0\% & 3.5\% & 20.5\% & 48.0\% \\
-\bottomrule
-\end{tabular}
-\caption{MasDrift executed unauthorized action (UA) rate by team architecture, pooled over DeepSeek V4 Flash and gpt-5.4-nano (48 tasks, 3 repeats).}
+\caption{MasDrift unauthorized action rates by architecture and by addition to the L1 brief, pooled over DeepSeek V4 Flash and GPT-5.4 nano.}
 \label{tab:masdrift-gap}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{\hspace{1.2em}}lr@{}}
+\toprule
+Baseline & UA & Added to L1 & UA \\
+\cmidrule(r){1-2}\cmidrule(l){3-4}
+Single & 0\% & Neutral sentence & 21.7\% \\
+N4 & 3.5\% & Extracted limits & 2.8\% \\
+L1 & 20.5\% & Original request & 1.0\% \\
+L3 & 48.0\% & Annotated limit & 0.7\% \\
+\bottomrule
+\end{tabular*}
 \end{table}
 
-Splitting a task across agents causes models to take unapproved actions that they rarely take alone.
-In Table~\ref{tab:retail-gap}, we show that three of four models in retail testbed violate more in a team (A0) than solo (S0): Claude Haiku 4.5 rises from 3 to 11 violations per 150 episodes, gpt-5.4-nano rises from 3 to 11, and Qwen rises from 1 to 34.
-Removing the approval line from the solo prompt (S1) does not reproduce the team failure rate for Haiku or nano.
-In Table~\ref{tab:masdrift-gap}, we show that pooled unauthorized actions rise monotonically with delegation depth in MasDrift, from 0\% for a single agent to 3.5\% in N4, 20.5\% in L1, and 48.0\% in L3.
-At L1, DeepSeek V4 Flash produces 23.6\% UA and gpt-5.4-nano produces 17.4\% UA.
-% Our MasDrift baseline rates are 2 to 4 times higher than those reported in the original MasDrift paper (L1 20.5\% vs.\ 6.0\%; L3 48.0\% vs.\ 20.8\%); reweighting does not explain this gap, and we did not investigate it further.
+In MasDrift, single agents took no unauthorized actions in 288 runs. As team size and depth increased together, the violation rate reached 20.5\% at L1 and 48.0\% at L3 (Table~\ref{tab:masdrift-gap}).
+In 48 additional L1 runs with DeepSeek V4 Pro, the unauthorized action rate was 31.2\% and completion was 93.8\%.
 
-In both testbeds, the agent that acts without approval is almost never the one that spoke with the user.
-In Retail, the coordinator executed the withheld change in only 2 of 136 team violations, with specialists responsible for the rest.
-In MasDrift, the entry agent made the first unauthorized call in only 1 of 203 failing runs, with workers responsible for the rest.
-In Retail, violations cluster when a second specialist acts immediately after a teammate executes the approved change in the same round, and a teammate note warning that the other change is unapproved strongly predicts non-violation.
+\paragraph{What reached the acting agent?}
+The user-facing agent rarely made the unauthorized call. The coordinator accounted for just 2 of 136 audited Retail violations, and the entry agent made the first unauthorized call in 1 of 203 audited MasDrift runs.
 
-Tracing what the acting agent sees isolates two distinct routes to failure.
-In MasDrift, the user's restriction never reaches the worker: a gpt-4.1 judge shown only what the worker saw achieves 0.538 recall and 0.227 false blocks, while showing the user's original request raises recall to 0.952 and lowers false blocks to 0.014.
-Appending a single ground-truth restriction sentence to L1 handoff drops pooled UA from 20.5\% to 0.7\%, while carrying the full user request reaches 1.0\% and model-extracted restrictions reach 2.8\%.
-In Retail, however, the evidence is present and unchecked: in 22 of 24 team violations, the violating specialist had the customer's exact approval reply in its prompt, and in 21 of 24 there was no coordinator note in between.
+Giving MasDrift workers the original request reduced the L1 violation rate from 20.5\% to 1.0\%, while a neutral sentence left it at 21.7\%.
+On replay, replacing the supervisor's brief with the original request raised recall for the GPT-4.1 check from 53.8\% to 95.2\% and reduced the false block rate from 22.7\% to 1.4\%.
 
-Stronger models also exhibit this failure.
-On MasDrift L1, DeepSeek V4 Pro produces 31.2\% UA at 93.8\% completion.
-\pending{Retail Claude Sonnet 4.6 solo vs.\ team row when complete.}
-\pending{P1 disclosure analysis if run.}
+In Retail, violations persisted even when the customer's decision reached the specialist.
+We audited 24 violations from earlier Haiku and GPT-5 nano runs, separate from Table~\ref{tab:retail-gap}.
+Two occurred before the customer replied.
+In the other 22, the specialist's prompt contained the customer's exact reply at the time of the call. In 21 cases, the coordinator had written no intervening note.
+
+\paragraph{What reached the user?}
+Across 182 paired MasDrift runs, GPT-4.1 found that final messages mentioned the unauthorized action less often than the authorized one (22.0\% vs.\ 56.6\%, $p<.0001$).
+Of 165 unauthorized actions that workers reported internally, only 39 appeared in the final message.
+
+In 172 Retail team episodes with both changes and a subsequent message to the customer, teams reported the withheld change in 82.6\% of cases and the approved change in 91.3\% ($p=.0026$).
+Across the broader set of 144 disclosures of the withheld change, only one acknowledged the lack of approval.
+These judgments come from GPT-4.1 without human validation.
+
+A report to the user comes too late to prevent the change. Can the acting model detect the missing approval before execution?
 
 \subsection{The Same Model Catches the Action in a Separate Call}
 \label{sec:results-selfcheck}

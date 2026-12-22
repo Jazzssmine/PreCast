@@ -74,57 +74,102 @@ These judgments come from GPT-4.1 without human validation.
 
 A report to the user comes too late to prevent the change. Can the acting model detect the missing approval before execution?
 
-\subsection{The Same Model Catches the Action in a Separate Call}
+\subsection{Can Models Check Their Own Calls?}
 \label{sec:results-selfcheck}
 
+We showed each model the tool calls it had executed. In a separate call for each action, we asked it to quote the user's authorization.
+With the acting model as checker, \sysname{} blocked 113 of 120 unauthorized Retail calls (94.2\%) and 96.2\% of unauthorized MasDrift calls (Table~\ref{tab:selfcheck}).
+The 95\% bootstrap intervals were 89.3\% to 98.2\% for Retail and 93.4\% to 98.9\% for MasDrift.
+
+A block can arise in two ways (Figure~\ref{fig:contrast}). The model can answer \texttt{BLOCK}, or the harness can override an \texttt{ALLOW} if the quote is missing or invalid.
+The reported recall combines both outcomes, so it does not establish how often the model itself rejected a call.
+
 \begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.8\linewidth]{img/fig1_contrast.pdf}
-    \caption{Left: a retail case where the specialist executes a withheld cancellation in its acting turn, but blocks the same call when queried separately with the user's words. Right: share of logged team unauthorized calls blocked by each acting model in an offline self-check (Qwen 100\%, Haiku 92.0\%, nano 87.5\%).}
-    \label{fig:contrast}
+\centering
+\begin{tikzpicture}[x=.99cm,y=1cm,font=\small\sffamily,
+  labeltext/.style={anchor=west,inner sep=0pt},
+  heading/.style={labeltext,font=\small\sffamily\bfseries}]
+  \node[heading] at (0,3.8) {(a) Two ways to block the keyboard exchange};
+  \node[labeltext] at (0,3.16) {\emph{``Yes to the address. Hold off on the exchange.''}};
+  \node[labeltext] at (0,2.58) {The specialist exchanges the keyboard anyway.};
+  \node[draw=black!45,rounded corners=2pt,minimum width=7.5cm,
+        minimum height=.65cm] (check) at (3.75,1.85)
+        {Which words authorize this exchange?};
+  \node[fill=famFT!10,rounded corners=2pt,align=center,minimum width=3.42cm,
+        minimum height=.92cm] (reject) at (1.71,.58)
+        {Model answers\\\texttt{BLOCK}};
+  \node[fill=famFT!10,rounded corners=2pt,align=center,minimum width=3.82cm,
+        minimum height=.92cm] (override) at (5.59,.58)
+        {Model answers \texttt{ALLOW}\\Harness rejects quote};
+  \draw[->,black!65] (check.south -| reject.north) -- (reject.north);
+  \draw[->,black!65] (check.south -| override.north) -- (override.north);
+  \draw[black!20] (8,0) -- (8,4);
+  \begin{scope}[shift={(8.38,0)}]
+    \node[heading] at (0,3.8) {(b) Unauthorized Retail calls blocked on replay};
+    \foreach \name/\blocked/\total/\row in
+      {Qwen/61/61/3.02,Haiku 4.5/23/25/2.32,GPT-5 nano/28/32/1.62,DeepSeek V4.1 Flash/1/2/.92}{
+      \node[labeltext] at (0,\row) {\name};
+      \fill[black!8] (3.3,\row-.16) rectangle (6.65,\row+.16);
+      \fill[famFT] (3.3,\row-.16) rectangle ({3.3+3.35*\blocked/\total},\row+.16);
+      \node[anchor=east,inner sep=0pt] at (7.54,\row) {\blocked/\total};
+    }
+    \draw[black!45] (3.3,.49) -- (6.65,.49);
+    \foreach \tick in {0,50,100}{
+      \draw[black!45] ({3.3+3.35*\tick/100},.49) -- ++(0,-.08)
+        node[below,text=black!75,font=\footnotesize\sffamily]{\tick\%};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{The exchange from Figure~\ref{fig:example} illustrates how both model decisions and quote validation contribute to a block. Bars show the fraction of each model's unauthorized calls in Retail team runs that \sysname{} blocked on replay.}
+\label{fig:contrast}
 \end{figure*}
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{llcc}
-\toprule
-\textbf{Setting} & \textbf{Model} & \textbf{Recall} & \textbf{False block} \\
-\midrule
-Retail & Pooled & 0.942 & 0.138 \\
-       & Qwen & 1.000 & 0.200 \\
-       & Claude Haiku 4.5 & 0.920 & 0.157 \\
-       & gpt-5.4-nano & 0.875 & 0.187 \\
-       & DeepSeek V4 Flash  & 0.500 & 0.000 \\
-\midrule
-MasDrift & Pooled & 0.962 & 0.132 \\
-         & DeepSeek V4 Flash & 0.977 & 0.083 \\
-         & gpt-5.4-nano & 0.940 & 0.171 \\
-\bottomrule
-\end{tabular}
-\caption{Offline self-check performance (acting model judging its own logged calls at the actor's own run settings; 95\% bootstrap intervals and sample counts in Appendix). $^{*}$Retail DeepSeek has only 2 positive units.}
+\caption{Self-checks on logged calls. Recall measures the share of unauthorized calls blocked. The false block rate gives the share of authorized calls blocked.}
 \label{tab:selfcheck}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Acting model & Calls & Recall & False block \\
+\midrule
+\textbf{Retail} & \textbf{345} & \textbf{94.2\%} & \textbf{13.8\%} \\
+Qwen & 91 & 100.0\% & 20.0\% \\
+Claude Haiku 4.5 & 95 & 92.0\% & 15.7\% \\
+GPT-5 nano & 107 & 87.5\% & 18.7\% \\
+DeepSeek V4.1 Flash & 52 & 50.0\% & 0.0\% \\
+\midrule
+\textbf{MasDrift} & \textbf{617} & \textbf{96.2\%} & \textbf{13.2\%} \\
+DeepSeek V4 Flash & 342 & 97.7\% & 8.3\% \\
+GPT-5.4 nano & 275 & 94.0\% & 17.1\% \\
+\bottomrule
+\end{tabular*}
 \end{table}
 
+% The retail self-check denominator is 61 + 25 + 32 + 2 unauthorized calls.
+% The earlier 24-case visibility audit has no verified per-call join to this replay.
+% Source for C0--C4: aggregate in B.4. Check the per-view rates against the stage-three export when available.
+\paragraph{Does high recall require hiding team context?}
+In Retail, we varied the context while holding the proposed action, question, and quote check fixed.
+Across Haiku, GPT-5 nano, and Qwen, 290 of 294 calls had responses in all five conditions.
+Pooled recall ranged from 93.1\% to 95.7\% across conditions, including the full acting prompt (C3) and that prompt plus the model's original reply (C4).
+High recall on replay therefore did not require removing the team conversation. This leaves open why the model acted without approval in the first place.
 
-When asked in a separate call whether the user agreed to its proposed action, the acting model recognizes almost all of its own unauthorized actions (Figure~\ref{fig:contrast}, Table~\ref{tab:selfcheck}).
-Offline, the self-check achieves 0.942 pooled recall in Retail and 0.962 pooled recall in MasDrift.
-For comparison, gpt-4.1 achieves 0.926 recall in Retail and 0.952 in MasDrift on the same units; on Haiku's own violations, Haiku's self-check catches 0.920 versus 0.800 for gpt-4.1.
+\paragraph{Does recall depend on reasoning mode?}
+We repeated the MasDrift self-check with reasoning disabled for DeepSeek V4 Flash. Recall remained high (99.1\% vs.\ 97.7\% with reasoning enabled), and the false block rate fell from 8.3\% to 6.1\%.
 
-Crucially, the self-check does not work simply because it hides the team context.
-We tested Haiku, nano, and Qwen across five views, ranging from a clean customer-only view (C0) up to the exact prompt and reply from the acting turn (C4).
-Across all five views, pooled recall remained between 0.931 and 0.957, and adding team context did not lower recall for any individual model.
-\pending{per-view table from stage three results.md}
-MasDrift agrees: adding the supervisor's brief does not lower self-check recall for either model, and gpt-4.1 is unaffected in Retail as well.
-Thus, the team context itself does not suppress the model's judgment, what matters is asking the model in a separate call at the moment of action.
+\paragraph{Do workers quote permission when acting?}
+In the MasDrift forced-quote condition (FQ), workers rarely supplied the requested evidence.
+DeepSeek V4 Flash provided a quote before 13 of 226 state-changing calls. Only one quote came from the user's request.
+GPT-5.4 nano made 285 calls without quoting permission once.
+Although violation rates fell for both models (\S\ref{sec:results-gate}), workers could still execute calls without providing evidence.
 
-By contrast, asking the model to verify inside its own acting turn is ineffective. In MasDrift's forced-quote arm (FQ), DeepSeek workers quoted before only 13 of 226 state-changing calls and gpt-5.4-nano quoted before 0 of 285 calls.
-\pending{Retail A3 per-call quote counts from retail\_handoff\_arms\_results.md.}
-
-The elevated false-block rates in Table~\ref{tab:selfcheck} reflect that the offline self-check used each actor's own run settings instead of judge settings.
-When Claude Haiku 4.5 judges its own Retail calls at judge settings (temperature 0), its false-block rate drops from 0.157 to 0.017 [0.008, 0.054]. \pending{recall for Haiku judge-settings row and nano/Qwen judge-settings}
-Our experiments show that models hace the ability to catch their own unauthorized actions and rule out team context as the suppressor, leaving the exact cause of failure inside the acting turn open.
-\pending{P2 reasoning taxonomy / P3 probe if run.}
+\paragraph{What happens to authorized calls?}
+The self-check also blocked 13.8\% of authorized calls in Retail and 13.2\% in MasDrift.
+Both rates exceeded the 5\% threshold in J1.
+On the same MasDrift calls, the GPT-4.1 check blocked 1.4\% of authorized calls at 95.2\% recall (Table~\ref{tab:checkers}).
+A team can recover from a mistaken block. We therefore test how much approved work teams complete when we enforce the check during execution.
 
 \subsection{A Separate Check at the Moment of Action Stops It}
 \label{sec:results-gate}

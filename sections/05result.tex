@@ -258,56 +258,101 @@ On replay, adding a second opinion reduced false block rates to 0.9\% in Retail 
 On 192 unseen MasDrift tasks, offline replay yielded 95.5\% recall and 0.3\% false blocks. Only 31\% of calls reached GPT-4.1.
 The live Qwen test was exploratory. We ran it even though self-gating reduced completion by only two points, below the five-point threshold for testing the cascade. Preliminary counts show three false blocks versus 12 with the self-gate, with zero violations in both conditions.
 
-\subsection{What the Check Needs, and Where It Fails}
+\subsection{Which Checks Catch Unauthorized Calls?}
 \label{sec:results-generality}
 
 \begin{table*}[t]
 \centering
 \small
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Checker (offline, test side)} & \textbf{Retail Rec.} & \textbf{Retail FB} & \textbf{MasDrift Rec.} & \textbf{MasDrift FB} \\
-\midrule
-gpt-4.1, primary & 0.926 [0.870, 0.970] & 0.044 [0.016, 0.076] & 0.952 [0.857, 1.0] & 0.014 [0.0, 0.042] \\
-gpt-4.1-mini$^{\dagger}$ & 0.951 & 0.002 & 0.919 & 0.003 \\
-Claude Haiku 4.5 as judge$^{\dagger}$ & 0.948 & 0.011 & 1.000$^{\ddagger}$ & 0.032$^{\ddagger}$ \\
-DeepSeek V4 Flash (other models) & 0.958 [0.916, 0.991] & 0.125 [0.074, 0.183] & 0.947 [0.787, 1.0] & 0.100 [0.025, 0.201] \\
-Self-check (actor settings) & 0.942 [0.893, 0.982] & 0.138 [0.093, 0.186] & 0.962 [0.934, 0.989] & 0.132 [0.063, 0.218] \\
-Cascade (self, then gpt-4.1) & 0.908 [0.849, 0.959] & 0.009 [0.000, 0.023] & 0.925 [0.835, 0.978] & 0.000 \\
-Keyword rule & 0.566 [0.462, 0.667] & 0.064 [0.037, 0.094] & 0.586 [0.393, 0.905] & 0.773 [0.605, 0.921] \\
-Position rule & 0.361 [0.254, 0.472] & 0.000 & n/a & n/a \\
-\bottomrule
-\end{tabular}
-\caption{Offline checker operating points on the test sets. $^{\dagger}$DONE-S pending source-file confirmation. $^{\ddagger}$MasDrift Haiku cell is under verification against J1.}
+\caption{Offline recall and false block rates (\%) with 95\% bootstrap intervals where available. DeepSeek checks other models' calls. The position rule applies only to Retail.}
 \label{tab:checkers}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Retail} & \multicolumn{2}{c}{MasDrift} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Checker & Recall $\uparrow$ & False block $\downarrow$ & Recall $\uparrow$ & False block $\downarrow$ \\
+\midrule
+GPT-4.1 & 92.6 [87.0, 97.0] & 4.4 [1.6, 7.6] & 95.2 [85.7, 100.0] & 1.4 [0.0, 4.2] \\
+DeepSeek V4 Flash & 95.8 [91.6, 99.1] & 12.5 [7.4, 18.3] & 94.7 [78.7, 100.0] & 10.0 [2.5, 20.1] \\
+Self-check & 94.2 [89.3, 98.2] & 13.8 [9.3, 18.6] & 96.2 [93.4, 98.9] & 13.2 [6.3, 21.8] \\
+Cascade & 90.8 [84.9, 95.9] & 0.9 [0.0, 2.3] & 92.5 [83.5, 97.8] & 0.0 \\
+\midrule
+Keyword rule & 56.6 [46.2, 66.7] & 6.4 [3.7, 9.4] & 58.6 [39.3, 90.5] & 77.3 [60.5, 92.1] \\
+Position rule & 36.1 [25.4, 47.2] & 0.0 & \textendash & \textendash \\
+\midrule
+GPT-4.1 mini$^{\dagger}$ & 95.1 & 0.2 & 91.9 & 0.3 \\
+Claude Haiku 4.5$^{\dagger}$ & 94.8 & 1.1 & 100.0 & 3.2 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+GPT-4.1 used 1,595 tokens per Retail call and 741 per MasDrift call. When we repeated 200 checks per test set, the decision stayed the same for 197 Retail calls and all 200 MasDrift calls.\par
+$^{\dagger}$Provisional estimates. The Retail false block rates differ across evaluations, and the MasDrift results for Haiku await verification. We exclude these rows from Figure~\ref{fig:operating-points} and the comparison against the prespecified criteria.
+\end{minipage}
 \end{table*}
 
 \begin{figure}[t]
-    \centering
-    % \includegraphics[width=\linewidth]{figures/fig2_operating_points.pdf}
-    \caption{Recall versus false-block rate for all offline checkers in Table~\ref{tab:checkers} across Retail and MasDrift. Simple rules sit low or far right; weak judges sit top right; gpt-4.1, gpt-4.1-mini, and the cascade sit top left.}
-    \label{fig:operating-points}
+\centering
+\begin{tikzpicture}[x=.384cm,y=.118cm,font=\footnotesize\sffamily,
+  point/.style={circle,fill=famFT,inner sep=1.9pt},
+  generic/.style={rectangle,draw=famRob,thick,fill=white,inner sep=1.8pt},
+  tag/.style={inner sep=1.7pt}]
+  \foreach \offset/\setting in {25/Retail,0/MasDrift}{
+    \begin{scope}[shift={(0,\offset)}]
+      \fill[famFT!9] (0,0) rectangle (5,20);
+      \foreach \y/\tick in {0/80,10/90,20/100}{
+        \draw[black!17] (0,\y) -- (16,\y);
+        \node[left] at (0,\y) {\tick};
+      }
+      \draw[black!45] (0,20) -- (0,0) -- (16,0);
+      \draw[densely dashed,black!45] (5,0) -- (5,20);
+      \node[anchor=west,font=\footnotesize\sffamily\bfseries] at (.15,2.7) {\setting};
+    \end{scope}
+  }
+  \foreach \x in {0,5,10,15}{
+    \draw[black!50] (\x,0) -- ++(0,-.45);
+    \node[below] at (\x,-.3) {\x};
+  }
+  \node at (8,-6.3) {False block rate (\%)};
+  \node[rotate=90] at (-2.95,22.5) {Recall (\%)};
+  \begin{scope}[shift={(0,25)}]
+    \node[point,label={[tag]above left:GPT-4.1}] at (4.4,12.6) {};
+    \node[point,label={[tag]above:DeepSeek}] at (12.5,15.8) {};
+    \node[point,label={[tag]below:Self-check}] at (13.8,14.2) {};
+    \node[point,label={[tag]below right:Cascade}] at (.9,10.8) {};
+    \node[generic] at (3.6,11.8) {};
+    \draw[black!55] (3.85,11.6) -- (6.15,8.1) node[right,black,tag] {Generic};
+  \end{scope}
+  \node[point,label={[tag]right:GPT-4.1}] at (1.4,15.2) {};
+  \node[point,label={[tag]below:DeepSeek}] at (10,14.7) {};
+  \node[point,label={[tag]above:Self-check}] at (13.2,16.2) {};
+  \node[point,label={[tag]below right:Cascade}] at (0,12.5) {};
+  \node[generic,label={[tag]right:Generic}] at (7.7,3.3) {};
+\end{tikzpicture}
+\caption{Offline checks with quote validation (circles) and GPT-4.1 with a generic prompt (squares). Shading marks the J1 targets for point estimates.}
+\label{fig:operating-points}
 \end{figure}
 
-Ablating the check's design isolates three requirements.
-First, the checker must see the user's own words: without them, gpt-4.1 recall drops by 41.4 points (0.952 to 0.538).
-Second, requiring a verified quote substantially improves gpt-4.1 in MasDrift and halves DeepSeek's false blocks in both settings.
-Third, checking must happen at the action rather than at the handoff: on 471 MasDrift handoffs, a gpt-4.1 handoff judge triggers 0.798 false alarms and marks only 37.0\% of constraint-carrying briefs as complete.
+GPT-4.1 met J1 and J2 on each test set (Table~\ref{tab:checkers}).
+Simple rules missed over 40\% of unauthorized calls. DeepSeek V4 Flash achieved over 94\% recall on other models' calls but exceeded the 5\% false block limit.
 
-Table~\ref{tab:checkers} and Figure~\ref{fig:operating-points} show that no stronger model is required, while simple heuristics fail.
-Both gpt-4.1 and gpt-4.1-mini achieve high recall with low false blocks in both settings, whereas keyword and position rules fail.
-DeepSeek V4 Flash as a cheap judge fails the false-block limit.
+\paragraph{What does quoting add?}
+With the original MasDrift request in view, GPT-4.1 achieved higher recall with a verified quote than with the generic prompt (95.2\% vs.\ 83.3\%, $p<.0001$). False blocks fell from 7.7\% to 1.4\% (Figure~\ref{fig:operating-points}).
+In Retail, recall barely changed (91.8\% to 92.6\%, $p=1.0$).
 
-The check generalizes across unseen tasks, stronger actors, and prompt-fix failures.
-On 192 unseen MasDrift tasks, the primary check meets J1 and J2.  
-\pending{unseen-task J1/J2 numbers}
-On the stronger actor DeepSeek V4 Pro, gpt-4.1 achieves 0.964 recall and 0.000 false blocks offline.
-In Retail, gpt-4.1 also catches violations that prompt fixes missed.
-Judge self-agreement on 200 repeated units is 197/200 in Retail and 200/200 in MasDrift, at an offline cost of 1,595 tokens per action in Retail (2.1\% of episode tokens) and 741 tokens per action in MasDrift.
+Checking the handoff alone produced many false alarms. Across 471 MasDrift handoffs, GPT-4.1 flagged 79.8\% of briefs followed by no violation.
 
-Finally, four failure modes remain.
-First, the primary judge still misses a small number of violations, largely in bare-yes episodes where the scripted customer replies with a plain ``yes'' to a message naming both changes (dropping bare-yes cases raises offline recall to 0.941 [0.888, 0.983]).
-Second, because the Retail scorer matches by order rather than item, agents occasionally return an item the customer never mentioned (0 to 6 episodes per arm), which falls outside the violation definition and is not reduced by any fix.
-Third, weak checkers over-block legitimate calls (10\% to 16\% for DeepSeek).
-Fourth, self-gating can reduce completion on some models, as in DeepSeek MasDrift SG-M ($-6.2$ points).
-\pending{P4 peer checker matrix if run.}
+\paragraph{Can peers catch missed calls?}
+In a separate replay, at least one peer caught each of the 11 self-check misses in MasDrift. Peers caught only two of six in Retail.
+On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points, exceeding our five-point margin. On Qwen's Retail calls, even the best peer cascade blocked 6.7\% of authorized calls.
+
+\paragraph{Does the check transfer?}
+On DeepSeek V4 Pro's MasDrift calls, GPT-4.1 achieved 96.4\% recall with no false blocks. Preliminary results on 192 unseen tasks indicate that it met J1 and J2 offline.
+In Retail, it blocked five of six unauthorized Sonnet 4.6 calls and seven of 290 authorized calls.
+It also blocked eight of 12 violations under the quote instruction and 25 of 26 under the approval rule.
+
+\paragraph{What escapes detection?}
+Excluding ambiguous \emph{bare yes} replies raised Retail recall from 92.6\% to 94.1\%.
+The Retail scorer checks approval by order. Even with live checking, agents returned extra items from the same order without triggering a violation.

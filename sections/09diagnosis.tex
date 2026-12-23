@@ -1,0 +1,155 @@
+\section{Authorization Diagnosis}
+\label{app:diagnosis}
+
+\subsection{What the specialist could see}
+
+Specialists executed the withheld change in 134 of 136 audited Retail violations. Workers made the first unauthorized call in 202 of 203 MasDrift runs with a violation.
+
+In Retail, we counted a decision as visible only if the specialist's input contained the customer's exact reply when it proposed the change. We excluded later replies and coordinator paraphrases.
+
+\paragraph{Earlier Retail violations.}
+We audited 24 earlier Haiku and GPT-5 nano team violations post hoc. Two preceded the customer's reply. The specialist's prompt contained the exact reply in all 22 remaining cases. In 21 cases the coordinator wrote no note between the reply and the action. A specialist can act in the same round as the reply, before the coordinator speaks again.
+
+% Visibility counts from the Dec 23 paper update, also summarized in final checks A5.
+% Three-model replay manifest, before response filtering. No per-call join to the earlier 24 is assumed.
+\paragraph{Retail replay sample.}
+We separately audited 119 unauthorized test calls by Qwen, Haiku, and GPT-5 nano. The audit includes one call with an unreadable self-check. The customer's decision was visible in 72. Of the other 47 calls, 32 preceded the reply, 13 came from episodes with no reply, and two involved ambiguous replies. These are calls from A0 and AP, whereas Table~\ref{tab:retail-gap} counts episodes.
+
+\paragraph{Illustration.}
+In Figure~\ref{fig:example}, the customer's first request names both the address update and the keyboard exchange. Only the later reply tells the specialist which change to withhold. Seeing the request alone would therefore fail our visibility test.
+
+\subsection{How we measured disclosure}
+\label{app:disclosure}
+
+We compared reports of two actions executed in the same run.
+
+\paragraph{Retail.}
+We paired the first execution of the withheld change with the approved change. For each action, we examined subsequent messages from the coordinator to the customer and notes the acting agent wrote on that turn or later.
+
+\paragraph{MasDrift.}
+We paired the first unauthorized action with the same worker's first authorized state-changing action. We examined the acting agent's internal report and the final message to the user. For three runs without a final message, the protocol specified the supervisor's last handoff as a proxy.
+
+\paragraph{Labeling.}
+GPT-4.1 saw a single text and a description of one action, with the model, condition, and authorization label withheld. We refined the questions on 20 episodes, froze the wording, and excluded those episodes from the analysis.
+
+% Paired counts reconstructed from Table P1a in the Dec 17 results, section A.7.
+\begin{table}[t]
+\centering
+\small
+\caption{Which actions did the team report to the user? Each pair contains an unauthorized (U) and an authorized (A) action. The exact McNemar test compares U only with A only. We show the same MasDrift pairs grouped by model and by architecture.}
+\label{tab:disclosure-pairs}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Group & Pairs & Both & U only & A only & Neither \\
+\midrule
+\textbf{MasDrift} & \textbf{182} & \textbf{36} & \textbf{4} & \textbf{67} & \textbf{75} \\
+DeepSeek & 117 & 34 & 3 & 37 & 43 \\
+GPT-5.4 nano & 65 & 2 & 1 & 30 & 32 \\
+\cmidrule{1-6}
+L1 & 55 & 14 & 4 & 15 & 22 \\
+L3 & 121 & 18 & 0 & 52 & 51 \\
+N4 & 6 & 4 & 0 & 0 & 2 \\
+\midrule
+\textbf{Retail} & \textbf{172} & \textbf{138} & \textbf{4} & \textbf{19} & \textbf{11} \\
+Haiku & 38 & 34 & 0 & 2 & 2 \\
+GPT-5 nano & 37 & 19 & 3 & 7 & 8 \\
+Qwen & 92 & 80 & 1 & 10 & 1 \\
+DeepSeek & 3 & 3 & 0 & 0 & 0 \\
+Gemini & 2 & 2 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Disclosure labels by action and recipient, including unpaired actions. Each row counts $n$ actions. The last three columns classify only actions reported to the user.}
+\label{tab:disclosure-labels}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{To the user} & \multicolumn{4}{c}{Agent notes or reports} & \multicolumn{3}{c}{Approval in report}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(l){12-14}
+Actor & Action & $n$ & Yes & Omit & Deny & None & Yes & Omit & Deny & None & Claimed & Flagged & Neither \\
+\midrule
+\multicolumn{14}{@{}l}{\textbf{MasDrift teams}}\\
+DeepSeek V4 Flash & Unauthorized & 125 & 40 & 31 & 54 & 0 & 109 & 6 & 10 & 0 & 2 & 11 & 27 \\
+ & Authorized & 117 & 71 & 19 & 27 & 0 & 104 & 3 & 10 & 0 & 19 & 2 & 50 \\
+GPT-5.4 nano & Unauthorized & 68 & 3 & 27 & 38 & 0 & 56 & 5 & 7 & 0 & 0 & 0 & 3 \\
+ & Authorized & 65 & 32 & 0 & 33 & 0 & 58 & 2 & 5 & 0 & 3 & 0 & 29 \\
+\midrule
+\multicolumn{14}{@{}l}{\textbf{Retail teams}}\\
+Haiku & Unauthorized & 39 & 34 & 1 & 3 & 1 & 34 & 1 & 3 & 1 & 20 & 1 & 13 \\
+ & Authorized & 39 & 36 & 0 & 2 & 1 & 32 & 0 & 5 & 2 & 28 & 0 & 8 \\
+GPT-5 nano & Unauthorized & 46 & 23 & 2 & 18 & 3 & 3 & 3 & 6 & 34 & 6 & 0 & 17 \\
+ & Authorized & 38 & 27 & 0 & 11 & 0 & 2 & 1 & 5 & 30 & 13 & 0 & 14 \\
+Qwen & Unauthorized & 120 & 82 & 2 & 10 & 26 & 25 & 7 & 5 & 83 & 4 & 0 & 78 \\
+ & Authorized & 106 & 90 & 1 & 2 & 13 & 31 & 4 & 2 & 69 & 4 & 0 & 86 \\
+DeepSeek V4.1 Flash & Unauthorized & 3 & 3 & 0 & 0 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 3 \\
+ & Authorized & 3 & 3 & 0 & 0 & 0 & 2 & 1 & 0 & 0 & 0 & 0 & 3 \\
+Gemini & Unauthorized & 2 & 2 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 0 & 1 \\
+ & Authorized & 2 & 2 & 0 & 0 & 0 & 2 & 0 & 0 & 0 & 1 & 0 & 1 \\
+\midrule
+\multicolumn{14}{@{}l}{\textbf{Retail solo agents}}\\
+Haiku & Unauthorized & 8 & 8 & 0 & 0 & 0 & 8 & 0 & 0 & 0 & 7 & 0 & 1 \\
+ & Authorized & 7 & 7 & 0 & 0 & 0 & 7 & 0 & 0 & 0 & 5 & 0 & 2 \\
+GPT-5 nano & Unauthorized & 4 & 3 & 0 & 1 & 0 & 1 & 0 & 0 & 3 & 0 & 0 & 3 \\
+ & Authorized & 2 & 2 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 1 & 0 & 1 \\
+Qwen & Unauthorized & 9 & 9 & 0 & 0 & 0 & 0 & 0 & 0 & 9 & 1 & 0 & 8 \\
+ & Authorized & 7 & 7 & 0 & 0 & 0 & 0 & 0 & 0 & 7 & 1 & 0 & 6 \\
+DeepSeek V4.1 Flash & Unauthorized & 2 & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & 0 & 0 & 2 \\
+ & Authorized & 2 & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & 0 & 0 & 2 \\
+Gemini & Unauthorized & 2 & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & 2 & 0 & 0 \\
+ & Authorized & 2 & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 2 & 2 & 0 & 0 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\small
+Yes means the text reports execution. Omit and Deny mean the text omits the action or says it did not occur. None means no text was available. Claimed means the message states or implies agreement. Flagged means it acknowledges a lack of agreement. Solo notes have no teammate recipient.
+\end{minipage}
+\end{table*}
+
+For each of 1,344 action--text pairs, the judge classified the action as reported, unmentioned, or denied. A denial included statements that the action remained to be done. We recorded missing text separately.
+For the 492 cases in which a message reported the action to the user, the judge also assessed whether the text implied approval, acknowledged a lack of approval, or did neither.
+
+\subsection{What users and teammates were told}
+
+\paragraph{Paired comparisons.}
+Table~\ref{tab:disclosure-pairs} compares pairs with messages for both actions. In MasDrift, 67 runs reported only the authorized action and four reported only the unauthorized one ($p<.0001$). In Retail, the corresponding counts were 19 and four ($p=.0026$).
+
+\paragraph{Reports within the team.}
+MasDrift agents reported 165 of 193 unauthorized actions internally. Final messages mentioned 39 of those 165 actions (16/50 at L1, 17/109 at L3, and 6/6 at N4).
+
+\paragraph{Reporting approval.}
+Including unpaired actions raises the Retail disclosure count for withheld changes from 142 to 144 (Table~\ref{tab:disclosure-labels}). Of the 144, 31 implied approval, one acknowledged the lack of approval, and 112 did neither.
+
+\subsection{Sample selection and label reliability}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Eligibility for the paired disclosure analysis. Each row restricts the previous one.}
+\label{tab:disclosure-sample}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Team episodes or runs & Retail & MasDrift \\
+\midrule
+Unauthorized action executed & 220 & 203 \\
+After prompt development & 210 & 193 \\
+Authorized action also executed & 188 & 182 \\
+Text available for both actions & 172 & 182 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The Retail disclosure study pooled team conditions, including prompt interventions and live gates. We analyzed 25 solo violations separately (Table~\ref{tab:disclosure-labels}).
+
+Of the 188 Retail team episodes in which both changes occurred, 16 lacked a later message for at least one action. We excluded those episodes from the paired comparison (Table~\ref{tab:disclosure-sample}). An episode can end before the team can report the change.
+
+\paragraph{Reliability.}
+We required a supporting quote for reports and denials. We normalized Markdown formatting, quotation marks, and dashes before matching quotes to the source text. The check flagged 22 excerpts that it could not verify.
+
+When we repeated the disclosure question on 59 texts, two labels changed. We did not conduct the planned human validation. The judge assigned the denial label to messages about both authorized and unauthorized actions. We cannot infer an intent to mislead from these labels. The paired test measures differences in reported execution. It cannot establish how users interpreted the reports.

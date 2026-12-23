@@ -1,0 +1,18 @@
+\section*{Limitations}
+
+Our experiments focus on the scope of user approval.
+In 150 Retail cases, a scripted customer approves one of two changes.
+A bare \emph{yes} can be ambiguous when the agent mentions both changes, and the scorer can miss unapproved items in a return.
+Our main MasDrift runs cover 48 of 600 tasks. The gap between our baseline violation rate and the published rate (\S\ref{sec:setup-testbeds}) remains unexplained.
+
+The Retail results vary by model.
+Qwen showed the largest increase in violations under delegation but completed only 38\% of approved changes in the standard team.
+DeepSeek V4.1 Flash showed no increase.
+Sonnet 4.6 and DeepSeek V4 Pro each had five team violations, too few to establish a difference from solo runs.
+We tested neither model with a live Retail gate.
+
+The prompt audit shows which instructions reached the specialist, but it cannot tell us how the specialist interpreted them.
+On a broader sample of 120 unauthorized Retail calls, the self-check blocked 94.2\%. This rate combines model rejections with blocks imposed by the quote validator.
+The model's own rejection rate remains unknown for the 22 audited violations in which the prompt contained the customer's reply.
+
+GPT-4.1 judged whether the team reported each action to the user. We did not validate these labels with human readers or measure whether users understood what the team had done.

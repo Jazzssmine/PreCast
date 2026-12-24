@@ -11,8 +11,8 @@ In retail, we ask whether violations persist when specialists see the customer's
 
 \paragraph{Completion and disclosure.}
 $\tau$-bench scores completion against a target database state~\citep{yao2024tau}.
-AuthorizationBench shows that agents can reach a goal through unauthorized actions [Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent Authorization Alignment].
-FIDA-Bench examines which deviations agents disclose in their final messages [Did Your Agent Tell You? Evaluating Deviation Disclosure in LLM Agents].
+AuthorizationBench shows that agents can reach a goal through unauthorized actions~\citep{zhang2026act}.
+FIDA-Bench examines which deviations agents disclose in their final messages~\citep{yang2026did}.
 We pair authorized and unauthorized actions within each run to test whether teams mention them equally often in their final messages.
 
 \paragraph{Verifying one's own actions.}
@@ -23,6 +23,6 @@ We replay each retail call with the same authorization question across five view
 \paragraph{Runtime safeguards.}
 AgentDojo studies actions induced by malicious tool outputs~\citep{debenedetti2024agentdojo}. Our agents can exceed their authority even without an attacker.
 AgentSpec enforces developer-defined rules~\citep{wang2026agentspec}, and SABER combines verification and reflection before actions that change external state~\citep{cuadron2025saber}.
-In coding agents, making permissions explicit improves judgments on recorded actions [Explicit authorization scope improves LLM-based permission checking in coding agents].
+In coding agents, making permissions explicit improves judgments on recorded actions~\citep{yang2026explicit}.
 In \sysname{}, the model judges whether the user authorized the action. The harness separately checks that the supporting quote appears verbatim in the user's messages.
 We measure false blocks on replay and task completion under live enforcement.

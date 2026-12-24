@@ -26,7 +26,7 @@ The reason for this gap is unknown, so we compare interventions against our own 
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
 
 \paragraph{Retail.}
-To study partial approval, we adapt tasks from the retail domain of the \texttt{tau2-bench} repository [$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment].
+To study partial approval, we adapt tasks from the retail domain of the \texttt{$\tau^2$-bench}~\citep{barres2025tau} repository.
 A scripted customer requests two changes and approves one.
 We count execution of the withheld change as a \emph{violation} and track completion of the approved change separately.
 The episode enters the \emph{risky state} when the customer approves one change. Our main counts also include violations before that reply.

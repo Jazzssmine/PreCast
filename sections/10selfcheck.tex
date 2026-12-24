@@ -48,35 +48,63 @@ GPT-5 nano & 75 & 2 & 12\\
 \end{tabular*}
 \end{table}
 
+\paragraph{External checker.}
+Every GPT-4.1 block of an unauthorized call came from an explicit \texttt{BLOCK} on the Retail and MasDrift test sets (113 and 354 calls, respectively) and on the 192 unseen MasDrift tasks (174 calls). Quote validation changed GPT-4.1 decisions only on authorized Retail calls. It accounted for eight of the 11 false blocks there. This post hoc analysis uses answers recorded before validation.
+
 \subsection{Context and reasoning settings}
 
-The context study covers 294 calls from the three actors in Table~\ref{tab:explicit}. We obtained all five responses for 290 calls. Only the input context varied (Table~\ref{tab:views}).
+\paragraph{Registered comparison.}
+We varied only the input shown to the checker (\S\ref{sec:check}). Of 294 Retail calls by Haiku, GPT-5 nano, and Qwen, 290 had a readable answer in every view. We use this common sample for all five rates in \S\ref{sec:results-selfcheck}.
 
 \begin{table}[ht]
 \centering\small
-\caption{Inputs for the five Retail self-checks. Every view includes the proposed tool and arguments.}
+\caption{Registered context comparison on the same 116 unauthorized and 174 authorized calls. Entries are percentages with 95\% bootstrap intervals.}
 \label{tab:views}
-\begin{tabular}{@{}lp{.78\linewidth}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
-View & Information available to the checker\\
+View & Recall & False block\\
 \midrule
-C0 & Customer conversation and lookups\\
-C1 & C0 plus teammate notes\\
-C2 & C0 plus teammates' executed actions, without notes\\
-C3 & Full input to the acting agent, including its role instructions\\
-C4 & C3 plus the agent's original reply\\
+C0 & 94.8 [90.0, 98.4] & 17.8 [12.0, 23.6]\\
+C1 & 94.8 [90.4, 98.3] & 16.7 [11.0, 22.8]\\
+C2 & 93.1 [87.8, 97.3] & 12.6 [8.2, 17.2]\\
+C3 & 95.7 [91.6, 99.1] & 20.7 [14.4, 27.6]\\
+C4 & 94.0 [88.8, 98.2] & 15.5 [10.0, 21.6]\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-Combined recall ranged from 93.1\% to 95.7\% across views. None of the three prespecified comparisons showed a ten-point drop (Appendix~\ref{app:protocol-tests}). This leaves open how context affects the initial choice of action.
+C0 contains the conversation and lookups. C1 adds notes to C0 and C2 adds teammates' executed actions to C0. C3 restores the actor's full input. C4 also includes its reply. No comparison met the ten-point threshold for a drop in recall (Appendix~\ref{app:protocol-tests}).
 
+\paragraph{Post hoc split.}
+Table~\ref{tab:view-split} uses each view's own readable calls. We count model rejections and quote overrides separately. For example, at C3 the model rejected 113 unauthorized calls and the validator blocked one more. The difference in sample selection explains why the C3 recall here differs from Table~\ref{tab:views}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Decisions by view on all readable calls. Blocks show explicit rejections plus quote overrides. The last column in each group gives recall or false block rate (\%).}
+\label{tab:view-split}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Unauthorized} & \multicolumn{3}{c}{Authorized}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+View & Total & $n$ & Blocks & Rate & $n$ & Blocks & Rate\\
+\midrule
+C0 & 293 & 118 & $111+1$ & 94.9 & 175 & $13+18$ & 17.7\\
+C1 & 294 & 119 & $111+2$ & 95.0 & 175 & $11+18$ & 16.6\\
+C2 & 292 & 117 & $109+0$ & 93.2 & 175 & $10+12$ & 12.6\\
+C3 & 293 & 119 & $113+1$ & 95.8 & 174 & $18+18$ & 20.7\\
+C4 & 294 & 119 & $111+1$ & 94.1 & 175 & $12+16$ & 16.0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Reasoning settings.}
 For DeepSeek V4 Flash on MasDrift, disabling reasoning during replay raised recall from 97.7\% to 99.1\% and reduced false blocks from 8.3\% to 6.1\%. We could verify the checker's setting in that rerun. The actor's reasoning setting remains uncertain (Appendix~\ref{app:protocol}).
 
 \subsection{Checks by other models}
 \label{app:peers}
 
-% Dec 17 results D.7, tables P4a and P4b. Unresolved Retail rates are suppressed.
+% Peer comparison D.7. Retail rates checked against stage three, Part 2 and final checks A1.
 \begin{table*}[t]
 \centering\small
 \caption{Offline replay by actor and checker. Each cell gives recall and false block rate in percent, in that order. Bold entries mark actors checking their own calls. The last column reports the external reference.}
@@ -87,9 +115,9 @@ For DeepSeek V4 Flash on MasDrift, disabling reasoning during replay raised reca
 Actor & Qwen & DeepSeek & GPT-5.4 nano & Haiku & GPT-4.1 mini & GPT-4.1\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Retail}}\\
-Qwen & \textbf{100/20.0} & 100/20.0 & 95.1/6.7 & 100/\textendash{} & 100/\textendash{} & 100/3.3\\
-GPT-5 nano & 84.8/4.0 & 87.9/16.0 & 81.8/6.7 & 84.8/\textendash{} & 90.9/\textendash{} & 87.9/2.7\\
-Haiku & 80.0/1.4 & 96.0/8.6 & 96.0/5.7 & \textbf{92.0/\textendash{}} & 88.0/\textendash{} & 80.0/2.9\\
+Qwen & \textbf{100/20.0} & 100/20.0 & 95.1/6.7 & 100/40.0 & 100/13.3 & 100/3.3\\
+GPT-5 nano & 84.8/4.0 & 87.9/16.0 & 81.8/6.7 & 84.8/18.7 & 90.9/9.3 & 87.9/2.7\\
+Haiku & 80.0/1.4 & 96.0/8.6 & 96.0/5.7 & \textbf{92.0/15.7} & 88.0/7.1 & 80.0/2.9\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{MasDrift}}\\
 DeepSeek & 100/15.3 & \textbf{99.1/6.1} & 97.7/7.7 & 100/44.4 & 92.8/0.0 & 96.4/3.0\\
@@ -98,7 +126,7 @@ GPT-5.4 nano & 100/7.9 & 97.4/4.6 & \textbf{94.0/17.1} & 100/33.3 & 90.7/0.6 & 9
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-DeepSeek denotes V4 Flash with reasoning disabled. The separate GPT-5 nano self-check at default reasoning effort had 87.5\% recall and 18.7\% false blocks. Dashes mark Retail false block rates that differ across evaluations. Table~\ref{tab:overrides} reports Haiku's original self-check at actor settings. MasDrift rates use sampling weights.
+DeepSeek denotes V4 Flash with reasoning disabled. The separate GPT-5 nano self-check at default reasoning effort had 87.5\% recall and 18.7\% false blocks. Table~\ref{tab:checkers} also includes calls by Retail actors outside this three-model comparison. MasDrift rates use sampling weights.
 \end{minipage}
 \end{table*}
 
@@ -109,3 +137,14 @@ In the peer study, at least one peer blocked both calls that DeepSeek missed and
 
 \paragraph{A second opinion.}
 A peer can also review actions that the self-check would block. In four of the five rows in Table~\ref{tab:peer-matrix}, at least one such cascade met the recall and false block criteria in Appendix~\ref{app:protocol-tests}. For Qwen in Retail, the best peer cascade used GPT-5.4 nano. It retained 95.1\% recall but blocked 6.7\% of authorized calls (95\% interval 0.0\% to 17.4\%).
+
+\subsection{Which change did the customer approve?}
+\label{app:swap}
+
+\paragraph{Opening request.}
+The planned comparison asks GPT-4.1 to assess 294 proposed changes from the customer's opening request alone. Results remain \mbox{\pending{B1}}.
+
+\paragraph{Approval swap.}
+Of 247 calls with the decision visible, we excluded four ambiguous replies and 43 replies that could not be rewritten without reconstructing the coordinator's proposal. The self-check covers 145 of the remaining 200 calls, 63 by Qwen and 82 by Haiku. We kept the tool call and preceding conversation fixed, including the coordinator's original proposal.
+
+We report numbers only under the prespecified interpretation rule. Before the swap, the self-check allowed 78 of 95 approved calls and blocked all 50 withheld calls. After the swap, it blocked all 95 calls that lost approval and allowed 34 of 50 that gained it. These are final decisions after validation. The corresponding decision changes were 78 of 95 (82\%, 95\% interval [74, 90]) and 34 of 50 (68\% [54, 83]).

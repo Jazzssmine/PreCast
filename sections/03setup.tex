@@ -22,7 +22,7 @@ We test interventions at L1, where each worker receives a brief directly from th
 
 We run DeepSeek V4 Flash~\citep{deepseekai2026deepseekv4} and GPT-5.4 nano~\citep{frontier-gpt-5-4-nano} on 48 tasks across eight domains, with three repeats per task and condition.
 Our pooled L1 baseline UA rate is 20.5\%. MasDrift reports 6.0\% for each model on the full benchmark~\citep{xu2026masdrift}.
-The reason for this gap is unknown, so we compare interventions against our own baselines.
+We have not established the cause of this gap and compare interventions against our own baselines.
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
 
 \paragraph{Retail.}
@@ -72,8 +72,7 @@ A4 & Require approval for each change through the coordinator.\\
 
 \paragraph{Does the restriction reach the worker?}
 In MasDrift, we vary the content of the supervisor's brief while keeping the worker's task fixed (Table~\ref{tab:setup-arms}).
-In Retail, we inspect the acting specialist's prompt for the customer's exact reply in a separate audit of earlier Haiku and nano runs.
-The audit establishes whether the reply was available. How the specialist interpreted it remains open.
+In Retail, we inspect the acting agent's prompt at the first execution of the withheld change in each standard team violation. We count the decision as visible if the harness recorded approval and the prompt contains the customer's reply verbatim.
 The Constraint and AC conditions supply ground-truth annotations to make the restriction explicit.
 
 \paragraph{Does the worker check before acting?}

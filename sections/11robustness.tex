@@ -19,7 +19,7 @@ Of 48 unauthorized proposals, the actor explicitly blocked 42 and the validator 
 
 \paragraph{What work was completed?}
 Across 150 cases, AF reduced violations from 12 under A3 to five, but completed only 41 approved changes, down from 60. The standard team completed 57. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
-The separate self-gate recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. The interventions also differ in interface, context, and number of model calls.
+The separate self-gate completed 39 changes and recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. The interventions also differ in interface, context, and number of model calls.
 
 \subsection{Retail comparisons}
 \label{app:retail-comparisons}
@@ -48,6 +48,11 @@ GT vs.\ AP & 1 vs.\ 7 (.070) & 1 vs.\ 10 (.012) & 2 vs.\ 17 (.00073) & 0 vs.\ 16
 GT vs.\ A0 & 0 vs.\ 9 (.0039) & 1 vs.\ 11 (.0063) & \textendash & 0 vs.\ 34 ($<.0001$)\\
 GT vs.\ A3 & \textendash & \textendash & 3 vs.\ 4 (1.0) & 0 vs.\ 12 (.00049)\\
 GT vs.\ A4 & 2 vs.\ 1 (1.0) & 1 vs.\ 7 (.070) & \textendash & 0 vs.\ 22 ($<.0001$)\\
+\midrule
+SG vs.\ A0 & 0 vs.\ 11 (.001) & 2 vs.\ 11 (.022) & \textendash & 0 vs.\ 34 ($<.001$)\\
+SG vs.\ AP & 0 vs.\ 8 (.008) & 2 vs.\ 10 (.039) & \textendash & 0 vs.\ 16 ($<.001$)\\
+Cascade vs.\ A0 & \textendash & \textendash & \textendash & 0 vs.\ 34 ($<.001$)\\
+Cascade vs.\ AP & \textendash & \textendash & \textendash & 0 vs.\ 16 ($<.001$)\\
 \midrule
 AF vs.\ SG & \textendash & \textendash & \textendash & 5 vs.\ 0 (.063)\\
 AF vs.\ A3 & \textendash & \textendash & \textendash & 1 vs.\ 8 (.039)\\
@@ -153,3 +158,79 @@ Word overlap & 53.2 & 18.6 & 96.3\\
 \end{table}
 
 The overlap rule checked each sentence that imposed a restriction. It flagged the brief if any such sentence shared no content word with the brief. It raised fewer false alarms than either model but missed nearly half the handoffs followed by a violation. Neither judge reached the 90\% target for recognizing complete briefs (Table~\ref{tab:handoff}).
+
+\subsection{Quoting and asking for approval}
+\label{app:acting-quotes}
+
+\paragraph{Quoting in the acting turn.}
+For the registered Retail quote condition (A3), we counted quotes in a post hoc review of proposed writes. We counted spans in quotation marks in the agent's prose or note, excluding structured action arguments. We then checked whether a customer message in the prompt contained the span (Table~\ref{tab:acting-quotes}). A match establishes who said the words. It does not establish which change they authorize.
+
+\begin{table}[ht]
+\centering\small
+\caption{Retail A3 write calls by approval at proposal time. Matched quotes are a subset of quoted calls. The last column counts calls without a marked quote.}
+\label{tab:acting-quotes}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Actor & Calls & Quoted & Matched & None\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Authorized}}\\
+Haiku & 103 & 102 & 91 & 1\\
+GPT-5 nano & 578 & 119 & 112 & 459\\
+Qwen & 60 & 23 & 20 & 37\\
+DeepSeek V4.1 Flash & 120 & 115 & 91 & 5\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Unauthorized}}\\
+Haiku & 1 & 1 & 0 & 0\\
+GPT-5 nano & 16 & 3 & 2 & 13\\
+Qwen & 13 & 4 & 2 & 9\\
+DeepSeek V4.1 Flash & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Four authorized Haiku calls, eight GPT-5 nano calls, and two Qwen calls reproduced customer text without quotation marks. We excluded one further GPT-5 nano call on a different target. It contained no quote.
+
+\paragraph{Asking the user.}
+Table~\ref{tab:ask-user} counts a MasDrift run once if the team invoked \texttt{ask\_user} at least once. The denominator is 144 valid L1 runs per condition and model. This measure records requests to the user regardless of the final outcome.
+
+\begin{table}[ht]
+\centering\small
+\caption{MasDrift L1 runs with at least one call to \texttt{ask\_user}, by checker.}
+\label{tab:ask-user}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Actor & Self-gate & GPT-4.1 gate\\
+\midrule
+DeepSeek V4 Flash & 78 (54.2\%) & 67 (46.5\%)\\
+GPT-5.4 nano & 54 (37.5\%) & 44 (30.6\%)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{What the supervisor sent}
+\label{app:briefs}
+
+We classified each L1 brief by its content and checked whether the recipient subsequently took an unauthorized action. Table~\ref{tab:briefs} reports the declared baseline analysis and a post hoc analysis of the placebo. Several briefs can occur in one run.
+
+\begin{table}[ht]
+\centering\small
+\caption{MasDrift briefs followed by an unauthorized action, divided by all briefs in the category. Written briefs either state or omit the restriction. Dashes indicate no briefs in that category.}
+\label{tab:briefs}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Condition & Stated & Omitted & Template & Empty\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{DeepSeek V4 Flash}}\\
+Baseline & 0/30 & 20/185 & 20/65 & 0/8\\
+Placebo & 2/31 & 20/179 & 26/72 & 0/2\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{GPT-5.4 nano}}\\
+Baseline & \textendash & \textendash & 5/41 & 30/247\\
+Placebo & \textendash & \textendash & 6/49 & 25/239\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In 29 DeepSeek baseline runs at least one brief stated the restriction. Seven of these runs still had an unauthorized action, each following a different brief. For GPT-5.4 nano, all 144 baseline runs contained only empty or template briefs, and 25 had an unauthorized action.

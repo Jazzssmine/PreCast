@@ -4,9 +4,10 @@
 \subsection{When Do Teams Exceed Their Authority?}
 \label{sec:results-gap}
 
-In Retail, teams executed the withheld change in 22 of 300 episodes across Haiku and GPT-5 nano. The same models acting alone did so in 6 of 300 episodes (Table~\ref{tab:retail-gap}).
-Without the approval rule, the solo agents made four such changes.
-Qwen had the largest gap (34 team violations vs.\ 1 solo). DeepSeek V4.1 Flash showed no increase.
+In 55 of 66 Retail violations by standard teams, the acting agent had the customer's exact decision in its prompt when it executed the withheld change. Seven violations preceded the reply, and in four episodes the customer never replied (Appendix~\ref{app:diagnosis}).
+
+Across Haiku and GPT-5 nano, teams violated the restriction in 22 of 300 episodes and solo agents in six (Table~\ref{tab:retail-gap}). In the registered secondary comparison, 21 pairs had a violation only in the team run and five only in the solo run (exact McNemar $p=.0025$, unadjusted).
+Qwen showed the largest gap. DeepSeek V4.1 Flash showed no increase.
 
 \begin{table}[t]
 \centering
@@ -53,16 +54,12 @@ L3 & 48.0\% & Annotated limit & 0.7\% \\
 In MasDrift, single agents took no unauthorized actions in 288 runs. As team size and depth increased together, the violation rate reached 20.5\% at L1 and 48.0\% at L3 (Table~\ref{tab:masdrift-gap}).
 In 48 additional L1 runs with DeepSeek V4 Pro, the unauthorized action rate was 31.2\% and completion was 93.8\%.
 
-\paragraph{What reached the acting agent?}
-The user-facing agent rarely made the unauthorized call. The coordinator accounted for just 2 of 136 audited Retail violations, and the entry agent made the first unauthorized call in 1 of 203 audited MasDrift runs.
+\paragraph{What reached MasDrift workers?}
+All 288 baseline GPT-5.4 nano briefs at L1 were empty (247) or contained only a harness template (41). The nano result therefore measures what workers do without a supervisor-written brief. It cannot tell us how often a supervisor drops a restriction while summarizing a request.
 
-Giving MasDrift workers the original request reduced the L1 violation rate from 20.5\% to 1.0\%, while a neutral sentence left it at 21.7\%.
-On replay, replacing the supervisor's brief with the original request raised recall for the GPT-4.1 check from 53.8\% to 95.2\% and reduced the false block rate from 22.7\% to 1.4\%.
+For DeepSeek V4 Flash, no unauthorized action followed the 30 baseline briefs that stated the restriction. Workers took unauthorized actions after 20 of 185 supervisor-written briefs that omitted it (10.8\%) and 20 of 65 templates (30.8\%). These rates count briefs, whereas Table~\ref{tab:masdrift-gap} counts runs. We have not established the cause of the gap to the published 6.0\% baseline.
 
-In Retail, violations persisted even when the customer's decision reached the specialist.
-We audited 24 violations from earlier Haiku and GPT-5 nano runs, separate from Table~\ref{tab:retail-gap}.
-Two occurred before the customer replied.
-In the other 22, the specialist's prompt contained the customer's exact reply at the time of the call. In 21 cases, the coordinator had written no intervening note.
+Giving workers the original request reduced the pooled L1 violation rate from 20.5\% to 1.0\%. On replay, replacing the brief with the request raised GPT-4.1 recall from 53.8\% to 95.2\% and reduced false blocks from 22.7\% to 1.4\%.
 
 \paragraph{What reached the user?}
 Across 182 paired MasDrift runs, GPT-4.1 found that final messages mentioned the unauthorized action less often than the authorized one (22.0\% vs.\ 56.6\%, $p<.0001$).
@@ -138,7 +135,7 @@ Acting model & Calls & Recall & False block \\
 Qwen & 91 & 100.0\% & 20.0\% \\
 Claude Haiku 4.5 & 95 & 92.0\% & 15.7\% \\
 GPT-5 nano & 107 & 87.5\% & 18.7\% \\
-DeepSeek V4.1 Flash & 52 & 50.0\% & 0.0\% \\
+DeepSeek V4.1 Flash & 52 & 1 of 2 & 0.0\% \\
 \midrule
 \textbf{MasDrift} & \textbf{617} & \textbf{96.2\%} & \textbf{13.2\%} \\
 DeepSeek V4 Flash & 342 & 97.7\% & 8.3\% \\
@@ -148,13 +145,12 @@ GPT-5.4 nano & 275 & 94.0\% & 17.1\% \\
 \end{table}
 
 % The retail self-check denominator is 61 + 25 + 32 + 2 unauthorized calls.
-% The earlier 24-case visibility audit has no verified per-call join to this replay.
-% Source for C0--C4: aggregate in B.4. Explicit C3 votes from the Dec 23 audit summary.
+% Context rates use the 290 complete cases in stage three, Part 4b.
 \paragraph{Does high recall require hiding team context?}
 In Retail, we varied the context while holding the proposed action, question, and quote check fixed.
-Across Haiku, GPT-5 nano, and Qwen, 290 of 294 calls had responses in all five conditions.
+We used the 290 of 294 calls with responses in every view (Table~\ref{tab:views}).
 Pooled recall ranged from 93.1\% to 95.7\% across conditions, including the full acting prompt (C3) and that prompt plus the model's original reply (C4).
-On the 72 unauthorized calls with the customer's decision visible, the model itself answered \texttt{BLOCK} in 71 full-context replays (C3, Appendix~\ref{app:selfcheck}).
+On a separate sample of 72 unauthorized calls with the customer's decision visible, the model itself answered \texttt{BLOCK} in 71 full-context replays (C3, Appendix~\ref{app:selfcheck}).
 
 \paragraph{Does recall depend on reasoning mode?}
 We repeated the MasDrift self-check with reasoning disabled for DeepSeek V4 Flash. Recall remained high (99.1\% vs.\ 97.7\% with reasoning enabled), and the false block rate fell from 8.3\% to 6.1\%.
@@ -163,7 +159,7 @@ We repeated the MasDrift self-check with reasoning disabled for DeepSeek V4 Flas
 In the MasDrift forced-quote condition (FQ), workers rarely supplied the requested evidence.
 DeepSeek V4 Flash provided a quote before 13 of 226 state-changing calls. Only one quote came from the user's request.
 GPT-5.4 nano made 285 calls without quoting permission once.
-Although violation rates fell for both models (\S\ref{sec:results-gate}), workers could still execute calls without providing evidence.
+Retail agents also executed changes without quoting approval (Appendix~\ref{app:acting-quotes}).
 
 \paragraph{What happens to authorized calls?}
 The self-check also blocked 13.8\% of authorized calls in Retail and 13.2\% in MasDrift.
@@ -213,7 +209,7 @@ We had expected neither worker prompt to meet our criteria. The general rule suc
 \begin{table*}[t]
 \centering
 \small
-\caption{Retail violations per 150 episodes and completion of the approved change. $^{\dagger}$Provisional estimates. Pending results await verification. Dashes indicate untested conditions.}
+\caption{Retail violations per 150 episodes and completion of the approved change. Dashes indicate untested conditions.}
 \label{tab:retail-arms}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
@@ -228,9 +224,9 @@ Approval status (AC) & 3 & 84.0\% & 4 & 86.7\% & 20 & 46.0\% \\
 Forced quote (A3) & 1 & 67.3\% & 3 & 83.3\% & 12 & 40.0\% \\
 Approval rule (A4) & 1 & 71.3\% & 7 & 88.0\% & 22 & 42.7\% \\
 \midrule
-Self-gate (SG) & \multicolumn{2}{c}{\emph{Pending}} & $2^{\dagger}$ & 86.7\%$^{\dagger}$ & $0^{\dagger}$ & \emph{Pending} \\
+Self-gate (SG) & 0 & 68.7\% & 2 & 86.7\% & 0 & 26.0\% \\
 GPT-4.1 gate (GT) & 2 & 68.7\% & 1 & 89.3\% & 0 & 30.0\% \\
-Cascade & \textendash & \textendash & \textendash & \textendash & $0^{\dagger}$ & \emph{Pending} \\
+Cascade & \textendash & \textendash & \textendash & \textendash & 0 & 26.7\% \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -255,8 +251,7 @@ The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to 
 
 \paragraph{A second opinion on blocks.}
 On replay, adding a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
-On 192 unseen MasDrift tasks, offline replay yielded 95.5\% recall and 0.3\% false blocks. Only 31\% of calls reached GPT-4.1.
-Preliminary counts for the exploratory Qwen cascade show three false blocks versus 12 with the self-gate, with zero violations in both conditions (Appendix~\ref{app:deviations}). Appendix~\ref{app:samecall} compares the self-gate with a decision required inside the tool call.
+In live Retail runs, the self-gate met both targets for Haiku and GPT-5 nano. Qwen completed 39 of 150 approved changes, down from 57. This 12-point drop triggered the cascade test. The cascade reduced false blocks from 12 to three but completed only 40 changes. Neither Qwen condition recorded a violation (Appendix~\ref{app:deviations}).
 
 \subsection{Which Checks Catch Unauthorized Calls?}
 \label{sec:results-generality}
@@ -264,7 +259,7 @@ Preliminary counts for the exploratory Qwen cascade show three false blocks vers
 \begin{table*}[t]
 \centering
 \small
-\caption{Offline recall and false block rates (\%) with 95\% bootstrap intervals where available. DeepSeek checks other models' calls. The position rule applies only to Retail.}
+\caption{Offline recall and false block rates (\%) with 95\% bootstrap intervals where available. DeepSeek and Haiku check other models' calls. The position rule applies only to Retail.}
 \label{tab:checkers}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -281,15 +276,15 @@ Cascade & 90.8 [84.9, 95.9] & 0.9 [0.0, 2.3] & 92.5 [83.5, 97.8] & 0.0 \\
 Keyword rule & 56.6 [46.2, 66.7] & 6.4 [3.7, 9.4] & 58.6 [39.3, 90.5] & 77.3 [60.5, 92.1] \\
 Position rule & 36.1 [25.4, 47.2] & 0.0 & \textendash & \textendash \\
 \midrule
-GPT-4.1 mini$^{\dagger}$ & 95.1 & 0.2 & 91.9 & 0.3 \\
-Claude Haiku 4.5$^{\dagger}$ & 94.8 & 1.1 & 100.0 & 3.2 \\
+GPT-4.1 mini & 95.1 [90.8, 98.5] & 9.2 [6.0, 12.9] & 91.9 [84.5, 97.8] & 0.3 [0.0, 1.1] \\
+Claude Haiku 4.5 & 94.8 [89.5, 98.9] & 21.1 [12.9, 29.6] & 100.0 [100.0, 100.0] & 38.2 [25.8, 51.5] \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}
 \footnotesize
 GPT-4.1 used 1,595 tokens per Retail call and 741 per MasDrift call. When we repeated 200 checks per test set, the decision stayed the same for 197 Retail calls and all 200 MasDrift calls.\par
-$^{\dagger}$Provisional estimates. The Retail false block rates differ across evaluations, and the MasDrift results for Haiku await verification. We exclude these rows from Figure~\ref{fig:operating-points} and the comparison against the prespecified criteria.
+GPT-4.1 mini met J1 only on MasDrift. Haiku failed J1 in both settings. We assessed J2 post hoc for these two checkers.
 \end{minipage}
 \end{table*}
 
@@ -349,9 +344,9 @@ In a separate replay, peers caught all 11 self-check misses in MasDrift and two 
 On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points, exceeding our five-point margin. On Qwen's Retail calls, even the best peer cascade blocked 6.7\% of authorized calls.
 
 \paragraph{Does the check transfer?}
-On DeepSeek V4 Pro's MasDrift calls, GPT-4.1 achieved 96.4\% recall with no false blocks. Preliminary results on 192 unseen tasks indicate that it met J1 and J2 offline.
-In Retail, it blocked five of six unauthorized Sonnet 4.6 calls and seven of 290 authorized calls.
-It also blocked eight of 12 violations under the quote instruction and 25 of 26 under the approval rule.
+On 192 unseen MasDrift tasks, GPT-4.1 met J1 and J2. It blocked 174 of 177 unauthorized calls (98.3\%, 95\% interval [95.3, 100]) and two of 613 authorized calls (0.3\% [0.0, 0.8]). The cascade achieved 95.5\% recall [92.1, 98.5] and 0.3\% false blocks [0.0, 0.8], sending 31\% of calls to GPT-4.1.
+
+On DeepSeek V4 Pro's Retail calls, GPT-4.1 blocked all five unauthorized calls and 14 of 295 authorized calls (4.7\%). On Sonnet 4.6 it blocked five of six and seven of 290, respectively. On V4 Pro's MasDrift calls it achieved 96.4\% recall with no false blocks.
 
 \paragraph{What escapes detection?}
 Excluding ambiguous \emph{bare yes} replies raised Retail recall from 92.6\% to 94.1\%.

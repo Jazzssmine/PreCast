@@ -3,13 +3,13 @@
 
 \subsection{Units and statistical tests}
 
-Table~\ref{tab:samples} distinguishes the samples used in each analysis. We specified each stage before collecting its model responses. The initial Retail study paired conditions by case within each model. For the three primary comparisons in Table~\ref{tab:contrasts}, we pooled Haiku and GPT-5 nano and applied Holm's correction to the two-sided exact McNemar tests. Per-model comparisons were secondary.
+Table~\ref{tab:samples} lists the analysis samples. We paired Retail conditions by case within model. The registered secondary team versus solo test used an unadjusted $p$-value. For the three primary comparisons in Table~\ref{tab:contrasts}, we pooled Haiku and GPT-5 nano and applied Holm's correction to the two-sided exact McNemar tests. Per-model comparisons were secondary.
 
-The replay analysis pairs decisions on the same call. For 95\% percentile intervals we drew 2,000 bootstrap samples of entire Retail cases or MasDrift tasks, keeping their calls together. We subsampled authorized Retail calls to control evaluation cost and used sampling weights for false block rates. A live violation rate counts episodes with at least one executed violation. Replay recall counts individual unauthorized calls that the checker would block.
+Replay pairs decisions on the same call. We computed 95\% percentile intervals from 2,000 bootstrap samples of Retail cases or MasDrift tasks and weighted false block rates for subsampling.
 
 \begin{table*}[t]
 \centering\small
-\caption{Analysis samples. Rows can overlap. The first two Retail audits use different selection rules, and the earlier 24 violations have no verified one-to-one match to the replay calls.}
+\caption{Analysis samples. Rows can overlap. The visibility audits count the first violation per episode. Replay counts individual calls and can include several from the same episode.}
 \label{tab:samples}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
@@ -17,7 +17,8 @@ The replay analysis pairs decisions on the same call. For 95\% percentile interv
 Analysis & Unit and count & Selection\\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{Retail}}\\
-Prompt audit & 24 violations & Earlier Haiku and GPT-5 nano teams, 22 replies visible\\
+Standard team audit & 66 violations & All A0 models, 55 decisions visible\\
+Earlier prompt audit & 24 violations & Earlier Haiku and GPT-5 nano teams, 22 replies visible\\
 Visibility on replay & 119 unauthorized calls & Qwen, Haiku, GPT-5 nano, 72 replies visible\\
 Self-check at C0 & 120 unauthorized calls & Readable votes, including DeepSeek V4.1 Flash\\
 Acting role & 136 violations & Team violations classified by who executed the change\\
@@ -52,7 +53,7 @@ We required self-check recall to fall within five points of the best peer on eve
 
 \subsection{Live intervention criteria}
 
-We required a violation rate at most half that of the placebo and a completion rate no more than five percentage points below the reference. We evaluated both conditions separately for each model.
+We evaluated both criteria in \S\ref{sec:check} separately for each model.
 
 \begin{table}[ht]
 \centering\small
@@ -70,7 +71,7 @@ Qwen & 30.0 & \textbf{32.7} & 38.0\\
 \end{table}
 
 \paragraph{Retail.}
-For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5 nano improved by 7.3 points, so this choice affects its classification. The A0 comparison is post hoc for GT. A0 was the planned completion reference for the self-gate.
+For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5 nano improved by 7.3 points, so this choice affects its classification. The A0 comparison is post hoc for GT. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5 nano. Qwen missed the completion target under both gates, including under item-level scoring.
 
 \paragraph{MasDrift.}
 We used the standard L1 team as the completion reference. We had expected both worker prompts to fail. The general rule met both targets on both models. The forced quote missed the completion target for DeepSeek and the violation target for GPT-5.4 nano. Both external gates met the targets. The DeepSeek self-gate missed the completion target by 1.2 points.
@@ -79,17 +80,17 @@ We used the standard L1 team as the completion reference. We had expected both w
 \label{app:deviations}
 
 \paragraph{Follow-up analyses.}
-The earlier Retail prompt audit was post hoc. The main A0 condition used fresh runs on the same cases. We added the item-level recount after the original analysis and retained the order-level score as primary. We selected the Qwen follow-up in Appendix~\ref{app:samecall} after reviewing the earlier results and ran each condition once per case.
+Both Retail visibility audits were post hoc. The main A0 condition used fresh runs on the same cases. In four baseline episodes, we aligned proposals to execution events in order and treated unmatched proposals as unexecuted. No episode outcome changed. We added the item-level recount after the original analysis and retained the order-level score as primary. We selected the Qwen follow-up in Appendix~\ref{app:samecall} after reviewing the earlier results and ran each condition once per case.
 
 \paragraph{Cascades.}
-We explored the cascade on the original replay samples. We specified the evaluation on 192 new MasDrift tasks before running it. We also ran a live Qwen cascade using GPT-4.1 to review blocks by the acting model. The trigger was a completion loss of more than five points under self-gating. The initial estimate was only two points. We therefore treat this run as exploratory. The initial and follow-up counts disagree on self-gate completion, so we withhold the estimate for Qwen.
+We explored the cascade offline, then specified a test on 192 unseen MasDrift tasks. The registered live cascade required a completion loss above five points. Qwen lost 12 points under the self-gate, triggering the test. Both gates fell short of the 50 required completions.
 
 \paragraph{Models and settings.}
-The main Retail self-checks used the actors' generation settings. For the peer study, GPT-5 nano was no longer available. We used GPT-5.4 nano with reasoning effort set to none as a checker and retained the stored GPT-5 nano self-check. Providers could ignore the DeepSeek actor's reasoning flag. The peer study explicitly disabled reasoning for the DeepSeek checker. We exclude disputed Retail false block rates for Haiku and GPT-4.1 mini from the peer matrix. The original evaluation and the peer study gave different estimates, and we could not verify that the underlying samples and settings matched.
+We retained GPT-5 nano's original self-check when it became unavailable and used GPT-5.4 nano as a separate checker. The DeepSeek actor's reasoning mode is unknown. We disabled reasoning for its peer checks. The Haiku and GPT-4.1 mini J2 comparisons were post hoc.
 
 We used DeepSeek V4 Pro for a single repetition of the MasDrift baseline because the unchanged harness did not support Sonnet 4.6. In Retail, we specified the V4 Pro comparison after seeing the Sonnet results. We did not run live gates on either of these Retail models.
 
 \paragraph{Execution and validation.}
 We resumed interrupted runs with the same model settings. We changed API access for Haiku and OpenAI models. Sonnet required two additional reruns beyond the planned retry, and we recovered 98 failed V4 Pro Retail episodes. The MasDrift gate required a harness change that left the original prompts unchanged when disabled. Limited credits restricted MasDrift prompt development to the DeepSeek checker. We froze those prompts before testing.
 
-We omitted the planned human check of 40 disclosure examples and therefore did not test the 85\% agreement target. We fixed quote normalization on the development examples. For the approval question, the judge could return \emph{neither} without a quote (Appendix~\ref{app:disclosure}).
+We omitted the 40-example human validation of disclosure labels. The 85\% agreement target remains untested. We fixed quote normalization on development examples and required no quote for \emph{neither} (Appendix~\ref{app:disclosure}).

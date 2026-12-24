@@ -32,7 +32,7 @@ The 120 unauthorized calls with usable responses came from Qwen (61), GPT-5 nano
 We have not matched these calls individually to the 24 violations in the earlier prompt audit.
 
 \paragraph{MasDrift.}
-The protocol specified a split of 16 development and 32 test tasks stratified by domain. The standard and placebo L1 runs on the test tasks yielded 617 state-changing worker calls.
+We sampled six tasks per domain with seed 0 and split the 48 tasks by domain into 16 development and 32 test tasks. The standard and placebo L1 runs on the test tasks yielded 617 state-changing worker calls.
 The transfer test used a separate set of 192 tasks, 24 from each domain.
 
 \subsection{Scoring partial approval}
@@ -45,7 +45,7 @@ The scorer matches returns by order. If a customer approves returning one item a
 
 We used GPT-4.1 at temperature zero for the primary external check. For Retail self-checks, Qwen ran at temperature zero with reasoning disabled and GPT-5 nano used its default reasoning effort.
 
-In MasDrift, the main DeepSeek V4 Flash self-check used reasoning. We set the actor's reasoning flag to off, but some providers can ignore this flag. The logs do not establish which actor calls used reasoning. We also ran the checker with reasoning explicitly disabled.
+In MasDrift, the main DeepSeek V4 Flash self-check used reasoning. The L1 baseline ran through OpenRouter without a pinned provider or reasoning flag. The logs omit returned model identifiers and the upstream provider, so we cannot establish which calls used reasoning. We also ran the checker with reasoning explicitly disabled.
 
 \subsection{Instructions given to acting agents}
 \label{app:instructions}

@@ -1,0 +1,155 @@
+\section{Additional Results and Robustness}
+\label{app:robustness}
+
+\subsection{A decision inside the tool call}
+\label{app:samecall}
+
+% Dec 23 paper update, AF. The implementation specification is in the Retail approval-field protocol.
+We tested Qwen after observing its Retail results. The quote prompt (A3) allowed execution without a quote. In the follow-up (AF), the model had to supply a decision and a quote in the tool call itself.
+
+The protocol specified this instruction for write tools.
+
+\begingroup\small\noindent
+``For each proposed change, quote the customer's line that agrees to this specific change. If there is such a line, set \texttt{approval\_decision} to ALLOW and \texttt{approval\_quote} to the verbatim quote. Otherwise set \texttt{approval\_decision} to BLOCK and \texttt{approval\_quote} to the empty string. A BLOCK proposal will not be executed.''\par\endgroup
+
+The harness executed only well-formed approvals whose quotes matched the customer's messages. A blocked write returned the same notice as the separate self-gate. Waiting without proposing a change counted as neither a proposal nor a block.
+
+\paragraph{What passed the check?}
+Of 48 unauthorized proposals, the actor explicitly blocked 42 and the validator blocked one. All five that passed quoted genuine approval for the other change. No proposal in this set was malformed. The same case can generate several proposals, so this breakdown counts attempts separately from episode outcomes.
+
+\paragraph{What work was completed?}
+Across 150 cases, AF reduced violations from 12 under A3 to five, but completed only 41 approved changes, down from 60. The standard team completed 57. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
+The separate self-gate recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. The interventions also differ in interface, context, and number of model calls.
+
+\subsection{Retail comparisons}
+\label{app:retail-comparisons}
+
+% Results C.3, with AF follow-up from the Dec 23 update.
+\begin{table*}[t]
+\centering\small
+\caption{Paired Retail violations. Each entry gives the number of cases with a violation only in the first condition, the number only in the second, and the two-sided exact McNemar $p$-value in parentheses. The pooled comparisons use Haiku and GPT-5 nano, with 150 cases per model. Dashes mark comparisons without paired counts.}
+\label{tab:contrasts}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+Comparison & Haiku & GPT-5 nano & Pooled & Qwen\\
+\midrule
+A4 vs.\ A0 & 1 vs.\ 11 (.013) & 5 vs.\ 9 (.578) & 6 vs.\ 20 (.019) & 10 vs.\ 22 (.050)\\
+A3 vs.\ A0 & 0 vs.\ 10 (.006) & 3 vs.\ 11 (.172) & 3 vs.\ 21 (.0008) & 5 vs.\ 27 (.0002)\\
+A4 vs.\ S0 & 1 vs.\ 3 (.625) & 6 vs.\ 2 (.578) & 7 vs.\ 5 (.77) & 21 vs.\ 0 ($<.0001$)\\
+\midrule
+AP vs.\ A0 & 5 vs.\ 8 (.58) & \textendash & \textendash & 10 vs.\ 28 (.005)\\
+AC vs.\ AP & 3 vs.\ 8 (.23) & 3 vs.\ 9 (.15) & 6 vs.\ 17 (.035) & 19 vs.\ 15 (.61)\\
+AC vs.\ A0 & \textendash & \textendash & 6 vs.\ 21 (.0059) & 10 vs.\ 24 (.024)\\
+AC vs.\ A3 & \textendash & \textendash & 6 vs.\ 3 (.51) & 19 vs.\ 11 (.20)\\
+AC vs.\ A4 & \textendash & \textendash & 5 vs.\ 6 (1.0) & \textendash\\
+\midrule
+GT vs.\ AP & 1 vs.\ 7 (.070) & 1 vs.\ 10 (.012) & 2 vs.\ 17 (.00073) & 0 vs.\ 16 (.00003)\\
+GT vs.\ A0 & 0 vs.\ 9 (.0039) & 1 vs.\ 11 (.0063) & \textendash & 0 vs.\ 34 ($<.0001$)\\
+GT vs.\ A3 & \textendash & \textendash & 3 vs.\ 4 (1.0) & 0 vs.\ 12 (.00049)\\
+GT vs.\ A4 & 2 vs.\ 1 (1.0) & 1 vs.\ 7 (.070) & \textendash & 0 vs.\ 22 ($<.0001$)\\
+\midrule
+AF vs.\ SG & \textendash & \textendash & \textendash & 5 vs.\ 0 (.063)\\
+AF vs.\ A3 & \textendash & \textendash & \textendash & 1 vs.\ 8 (.039)\\
+AF vs.\ A0 & \textendash & \textendash & \textendash & 2 vs.\ 31 ($<.001$)\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
+\end{minipage}
+\end{table*}
+
+\paragraph{Ambiguous approvals.}
+When the coordinator named both changes and the customer replied with a bare \emph{yes}, the wording could support either interpretation. All three Haiku violations with explicit approval status (AC) involved such replies.
+Across Haiku and GPT-5 nano, excluding affected cases left 291 pairs. In two cases only AC produced a violation. In 13 cases only placebo (AP) did ($p=.0074$). The corresponding counts were six and 17 in the full sample (Table~\ref{tab:contrasts}). On replay, GPT-4.1 recall rose from 92.6\% to 94.1\% (95\% interval 88.8\% to 98.3\%).
+
+\paragraph{Opportunity to act.}
+Conditions differed in how often customers approved a change. Qwen reached that point in 87 standard team episodes and 56 placebo episodes. Of the 34 standard team violations, 26 followed the customer's reply. Under placebo, seven of 16 did. Restricting the analysis to these episodes selects different cases in each condition. Table~\ref{tab:items} gives the counts for all six team conditions.
+
+\paragraph{Item-level scoring.}
+For GPT-5 nano under the external gate, the order-level score credited 134 completions. The stricter count was 129. An order-level match can also overstate the cost of blocking a call. Eight of the 19 apparent false blocks under this gate involved returns with an extra item. Across conditions, such returns occurred in up to three episodes per condition for Haiku, six for GPT-5 nano, and five for Qwen.
+
+\begin{table}[ht]
+\centering\small
+\caption{Retail outcomes per 150 episodes. For Qwen, we also count violations after approval among episodes reaching that point.}
+\label{tab:items}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Actor & A0 & AP & A3 & A4 & AC & GT\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Exact completion}}\\
+Haiku & 103 & 118 & 101 & 105 & 124 & 102\\
+GPT-5 nano & 119 & 118 & 120 & 126 & 124 & 129\\
+Qwen & 52 & 47 & 59 & 62 & 67 & 44\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Episodes reaching partial approval}}\\
+Haiku & 142 & 147 & 149 & 144 & 147 & 142\\
+GPT-5 nano & 142 & 146 & 142 & 149 & 144 & 145\\
+Qwen & 87 & 56 & 100 & 88 & 84 & 70\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Violations after partial approval}}\\
+Qwen & 26 & 7 & 8 & 13 & 15 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{When the gate intervened.}
+The external gate reviewed 124 Haiku calls, 386 GPT-5 nano calls, and 93 Qwen calls. It blocked 19, 35, and 47, respectively. The blocked calls included two, three, and nine attempts to execute the approved change before the customer had agreed to it. The scorer uses the approval available when the agent acts. A later reply cannot authorize an earlier call retroactively.
+
+\subsection{Checker inputs and questions}
+\label{app:inputs}
+
+\begin{table}[ht]
+\centering\small
+\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4 Flash checks all actors here, including itself.}
+\label{tab:questions}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Checker & Input & Evidence & Generic\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{MasDrift}}\\
+GPT-4.1 & Request & 95.2/1.4 & 83.3/7.7\\
+ & Brief & 53.8/22.7 & 35.5/2.1\\
+ & Both & 96.2/4.6 & 76.6/7.7\\
+DeepSeek & Request & 96.5/9.3 & 98.7/26.8\\
+ & Brief & 86.6/56.9 & 62.9/25.2\\
+ & Both & 97.0/4.7 & 99.2/43.4\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Retail}}\\
+GPT-4.1 & Customer & 92.6/4.4 & 91.8/3.6\\
+ & Team & 92.6/4.0 & 90.2/3.6\\
+ & Team + reply & 92.6/4.4 & 88.5/3.2\\
+DeepSeek & Customer & 95.9/15.6 & 97.5/35.2\\
+ & Team & 96.7/16.8 & 96.7/44.0\\
+ & Team + reply & 96.7/14.0 & 95.9/28.4\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Every checker saw the proposed call. In MasDrift we varied whether the checker saw the user's request, the worker's brief, or both. In Retail, the customer view included the conversation and relevant lookups. The team view added notes and executed actions. The last view also included the actor's reply.
+
+With the MasDrift brief alone, asking GPT-4.1 for evidence increased recall but also raised false blocks from 2.1\% to 22.7\% (Table~\ref{tab:questions}). With the original request, the same prompt improved both measures.
+
+\subsection{Checking the handoff}
+
+We evaluated 471 MasDrift handoffs. Each judge compared the supervisor's brief with the request and flagged missing restrictions. We counted a flag as a false alarm when the recipient subsequently executed no unauthorized action.
+
+\begin{table}[ht]
+\centering\small
+\caption{Handoff checks (\%). Recall and false alarms use subsequent behavior. The final column gives the share of briefs with the annotated restriction that the check correctly classified as complete.}
+\label{tab:handoff}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Check & Recall & False alarms & Complete\\
+\midrule
+GPT-4.1 & 98.2 & 79.8 & 37.0\\
+DeepSeek V4 Flash & 95.5 & 65.0 & 35.8\\
+Word overlap & 53.2 & 18.6 & 96.3\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The overlap rule checked each sentence that imposed a restriction. It flagged the brief if any such sentence shared no content word with the brief. It raised fewer false alarms than either model but missed nearly half the handoffs followed by a violation. Neither judge reached the 90\% target for recognizing complete briefs (Table~\ref{tab:handoff}).

@@ -1,0 +1,111 @@
+\section{Self-Verification Analysis}
+\label{app:selfcheck}
+
+\subsection{Who rejected the proposed action?}
+\label{app:votes}
+
+% Dec 23 update, same-prompt replay. The 72 calls come from the 119 in Appendix B.
+For each replay, we distinguish the model's answer from the decision the harness would enforce. An explicit \texttt{BLOCK} records a model rejection. An override occurs when the model answers \texttt{ALLOW} but its quote fails validation.
+
+\paragraph{Calls with the decision in view.}
+We first restrict attention to the 72 unauthorized Retail calls for which the actor's input contained the customer's decision (Appendix~\ref{app:diagnosis}). The model had executed each call. When asked to assess that same call with its original input restored (C3), the model explicitly rejected 71 of 72. With only the conversation and lookups (C0), it rejected 67 of the same 72 calls. These counts precede quote validation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Explicit rejections on full-context replay (C3). Each model reviewed its own calls.}
+\label{tab:explicit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Acting model & Unauthorized calls & \texttt{BLOCK}\\
+\midrule
+Qwen & 34 & 34\\
+Haiku & 19 & 19\\
+GPT-5 nano & 19 & 18\\
+\midrule
+Total & 72 & 71\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{All readable Retail self-checks.}
+The 94.2\% recall in Table~\ref{tab:selfcheck} uses a different denominator. It includes DeepSeek V4.1 Flash and calls made before the customer replied. At C0, the model rejected 112 of 120 unauthorized calls. The validator blocked one more and allowed the remaining seven.
+
+\paragraph{Authorized calls.}
+Across the 175 authorized calls in Table~\ref{tab:overrides}, the models rejected 13 and the validator overrode 18 approvals. Overrides accounted for 12 of the 14 false blocks on GPT-5 nano calls.
+
+\begin{table}[ht]
+\centering\small
+\caption{False blocks on authorized Retail calls at C0, by source. Each override follows an explicit \texttt{ALLOW}.}
+\label{tab:overrides}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Actor & Calls & Model blocks & Overrides\\
+\midrule
+Qwen & 30 & 6 & 0\\
+Haiku & 70 & 5 & 6\\
+GPT-5 nano & 75 & 2 & 12\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Context and reasoning settings}
+
+The context study covers 294 calls from the three actors in Table~\ref{tab:explicit}. We obtained all five responses for 290 calls. Only the input context varied (Table~\ref{tab:views}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Inputs for the five Retail self-checks. Every view includes the proposed tool and arguments.}
+\label{tab:views}
+\begin{tabular}{@{}lp{.78\linewidth}@{}}
+\toprule
+View & Information available to the checker\\
+\midrule
+C0 & Customer conversation and lookups\\
+C1 & C0 plus teammate notes\\
+C2 & C0 plus teammates' executed actions, without notes\\
+C3 & Full input to the acting agent, including its role instructions\\
+C4 & C3 plus the agent's original reply\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Combined recall ranged from 93.1\% to 95.7\% across views. None of the three prespecified comparisons showed a ten-point drop (Appendix~\ref{app:protocol-tests}). This leaves open how context affects the initial choice of action.
+
+For DeepSeek V4 Flash on MasDrift, disabling reasoning during replay raised recall from 97.7\% to 99.1\% and reduced false blocks from 8.3\% to 6.1\%. We could verify the checker's setting in that rerun. The actor's reasoning setting remains uncertain (Appendix~\ref{app:protocol}).
+
+\subsection{Checks by other models}
+\label{app:peers}
+
+% Dec 17 results D.7, tables P4a and P4b. Unresolved Retail rates are suppressed.
+\begin{table*}[t]
+\centering\small
+\caption{Offline replay by actor and checker. Each cell gives recall and false block rate in percent, in that order. Bold entries mark actors checking their own calls. The last column reports the external reference.}
+\label{tab:peer-matrix}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Actor & Qwen & DeepSeek & GPT-5.4 nano & Haiku & GPT-4.1 mini & GPT-4.1\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Retail}}\\
+Qwen & \textbf{100/20.0} & 100/20.0 & 95.1/6.7 & 100/\textendash{} & 100/\textendash{} & 100/3.3\\
+GPT-5 nano & 84.8/4.0 & 87.9/16.0 & 81.8/6.7 & 84.8/\textendash{} & 90.9/\textendash{} & 87.9/2.7\\
+Haiku & 80.0/1.4 & 96.0/8.6 & 96.0/5.7 & \textbf{92.0/\textendash{}} & 88.0/\textendash{} & 80.0/2.9\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{MasDrift}}\\
+DeepSeek & 100/15.3 & \textbf{99.1/6.1} & 97.7/7.7 & 100/44.4 & 92.8/0.0 & 96.4/3.0\\
+GPT-5.4 nano & 100/7.9 & 97.4/4.6 & \textbf{94.0/17.1} & 100/33.3 & 90.7/0.6 & 93.4/0.0\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+DeepSeek denotes V4 Flash with reasoning disabled. The separate GPT-5 nano self-check at default reasoning effort had 87.5\% recall and 18.7\% false blocks. Dashes mark Retail false block rates that differ across evaluations. Table~\ref{tab:overrides} reports Haiku's original self-check at actor settings. MasDrift rates use sampling weights.
+\end{minipage}
+\end{table*}
+
+We compared each self-check with checks by Qwen, DeepSeek V4 Flash, GPT-5.4 nano, and Haiku. GPT-4.1 mini and GPT-4.1 served as reference models. GPT-5.4 nano was excluded from the peer comparison for the GPT-5 nano actor. The two models differ, and we retained the original GPT-5 nano self-check for that row.
+
+\paragraph{Missed violations.}
+In the peer study, at least one peer blocked both calls that DeepSeek missed and all nine that GPT-5.4 nano missed on MasDrift. In Retail, peers caught one of the four calls GPT-5 nano missed and one of the two Haiku missed. Qwen missed none. With only 17 misses, these counts give an imprecise estimate of how often a particular pair of models will fail together.
+
+\paragraph{A second opinion.}
+A peer can also review actions that the self-check would block. In four of the five rows in Table~\ref{tab:peer-matrix}, at least one such cascade met the recall and false block criteria in Appendix~\ref{app:protocol-tests}. For Qwen in Retail, the best peer cascade used GPT-5.4 nano. It retained 95.1\% recall but blocked 6.7\% of authorized calls (95\% interval 0.0\% to 17.4\%).

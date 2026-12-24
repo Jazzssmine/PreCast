@@ -7,7 +7,7 @@ A verbatim quote from the original request could therefore support the wrong dec
 \paragraph{What the separate call changes.}
 When acting, a specialist chooses the next step in a delegated task. On replay, the same model evaluates a specific action and must find evidence that the user authorized it.
 The check retained high recall even when we restored the full team conversation and the specialist's own reply (\S\ref{sec:results-selfcheck}).
-We still do not know why the specialist acted without approval or how often the model itself rejected the call on replay. The harness can also block an action when the model supplies an invalid quote.
+The model itself rejected 71 of 72 unauthorized calls when the customer's decision was visible (Appendix~\ref{app:votes}). Why it acted without approval in the first place remains open.
 
 \paragraph{Testing whether approval governs action.}
 A direct test would keep the proposed tool call and the preceding conversation fixed, then vary only which change the customer approves.

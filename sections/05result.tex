@@ -82,7 +82,7 @@ With the acting model as checker, \sysname{} blocked 113 of 120 unauthorized Ret
 The 95\% bootstrap intervals were 89.3\% to 98.2\% for Retail and 93.4\% to 98.9\% for MasDrift.
 
 A block can arise in two ways (Figure~\ref{fig:contrast}). The model can answer \texttt{BLOCK}, or the harness can override an \texttt{ALLOW} if the quote is missing or invalid.
-The reported recall combines both outcomes, so it does not establish how often the model itself rejected a call.
+Of the 113 Retail blocks, 112 came from the model and one from the validator (Appendix~\ref{app:votes}).
 
 \begin{figure*}[t]
 \centering
@@ -149,12 +149,12 @@ GPT-5.4 nano & 275 & 94.0\% & 17.1\% \\
 
 % The retail self-check denominator is 61 + 25 + 32 + 2 unauthorized calls.
 % The earlier 24-case visibility audit has no verified per-call join to this replay.
-% Source for C0--C4: aggregate in B.4. Check the per-view rates against the stage-three export when available.
+% Source for C0--C4: aggregate in B.4. Explicit C3 votes from the Dec 23 audit summary.
 \paragraph{Does high recall require hiding team context?}
 In Retail, we varied the context while holding the proposed action, question, and quote check fixed.
 Across Haiku, GPT-5 nano, and Qwen, 290 of 294 calls had responses in all five conditions.
 Pooled recall ranged from 93.1\% to 95.7\% across conditions, including the full acting prompt (C3) and that prompt plus the model's original reply (C4).
-High recall on replay therefore did not require removing the team conversation. This leaves open why the model acted without approval in the first place.
+On the 72 unauthorized calls with the customer's decision visible, the model itself answered \texttt{BLOCK} in 71 full-context replays (C3, Appendix~\ref{app:selfcheck}).
 
 \paragraph{Does recall depend on reasoning mode?}
 We repeated the MasDrift self-check with reasoning disabled for DeepSeek V4 Flash. Recall remained high (99.1\% vs.\ 97.7\% with reasoning enabled), and the false block rate fell from 8.3\% to 6.1\%.
@@ -228,7 +228,7 @@ Approval status (AC) & 3 & 84.0\% & 4 & 86.7\% & 20 & 46.0\% \\
 Forced quote (A3) & 1 & 67.3\% & 3 & 83.3\% & 12 & 40.0\% \\
 Approval rule (A4) & 1 & 71.3\% & 7 & 88.0\% & 22 & 42.7\% \\
 \midrule
-Self-gate (SG) & \multicolumn{2}{c}{\emph{Pending}} & $2^{\dagger}$ & 86.7\%$^{\dagger}$ & $0^{\dagger}$ & 36.0\%$^{\dagger}$ \\
+Self-gate (SG) & \multicolumn{2}{c}{\emph{Pending}} & $2^{\dagger}$ & 86.7\%$^{\dagger}$ & $0^{\dagger}$ & \emph{Pending} \\
 GPT-4.1 gate (GT) & 2 & 68.7\% & 1 & 89.3\% & 0 & 30.0\% \\
 Cascade & \textendash & \textendash & \textendash & \textendash & $0^{\dagger}$ & \emph{Pending} \\
 \bottomrule
@@ -256,7 +256,7 @@ The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to 
 \paragraph{A second opinion on blocks.}
 On replay, adding a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
 On 192 unseen MasDrift tasks, offline replay yielded 95.5\% recall and 0.3\% false blocks. Only 31\% of calls reached GPT-4.1.
-The live Qwen test was exploratory. We ran it even though self-gating reduced completion by only two points, below the five-point threshold for testing the cascade. Preliminary counts show three false blocks versus 12 with the self-gate, with zero violations in both conditions.
+Preliminary counts for the exploratory Qwen cascade show three false blocks versus 12 with the self-gate, with zero violations in both conditions (Appendix~\ref{app:deviations}). Appendix~\ref{app:samecall} compares the self-gate with a decision required inside the tool call.
 
 \subsection{Which Checks Catch Unauthorized Calls?}
 \label{sec:results-generality}
@@ -345,7 +345,7 @@ In Retail, recall barely changed (91.8\% to 92.6\%, $p=1.0$).
 Checking the handoff alone produced many false alarms. Across 471 MasDrift handoffs, GPT-4.1 flagged 79.8\% of briefs followed by no violation.
 
 \paragraph{Can peers catch missed calls?}
-In a separate replay, at least one peer caught each of the 11 self-check misses in MasDrift. Peers caught only two of six in Retail.
+In a separate replay, peers caught all 11 self-check misses in MasDrift and two of six in Retail (Appendix~\ref{app:peers}).
 On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points, exceeding our five-point margin. On Qwen's Retail calls, even the best peer cascade blocked 6.7\% of authorized calls.
 
 \paragraph{Does the check transfer?}

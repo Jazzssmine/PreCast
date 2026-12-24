@@ -12,7 +12,6 @@ Sonnet 4.6 and DeepSeek V4 Pro each had five team violations, too few to establi
 We tested neither model with a live Retail gate.
 
 The prompt audit shows which instructions reached the specialist, but it cannot tell us how the specialist interpreted them.
-On a broader sample of 120 unauthorized Retail calls, the self-check blocked 94.2\%. This rate combines model rejections with blocks imposed by the quote validator.
-The model's own rejection rate remains unknown for the 22 audited violations in which the prompt contained the customer's reply.
+We found the customer's decision in 72 replay calls and in 22 of 24 earlier violations. We cannot match these samples call by call. We tested a decision inside the tool call only on Qwen, after seeing its earlier results. A genuine quote can refer to a different change.
 
 GPT-4.1 judged whether the team reported each action to the user. We did not validate these labels with human readers or measure whether users understood what the team had done.

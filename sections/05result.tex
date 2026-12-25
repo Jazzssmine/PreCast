@@ -78,48 +78,8 @@ We showed each model the tool calls it had executed. In a separate call for each
 With the acting model as checker, \sysname{} blocked 113 of 120 unauthorized Retail calls (94.2\%) and 96.2\% of unauthorized MasDrift calls (Table~\ref{tab:selfcheck}).
 The 95\% bootstrap intervals were 89.3\% to 98.2\% for Retail and 93.4\% to 98.9\% for MasDrift.
 
-A block can arise in two ways (Figure~\ref{fig:contrast}). The model can answer \texttt{BLOCK}, or the harness can override an \texttt{ALLOW} if the quote is missing or invalid.
+The model can answer \texttt{BLOCK}, or the harness can override an \texttt{ALLOW} if the quote is missing or invalid.
 Of the 113 Retail blocks, 112 came from the model and one from the validator (Appendix~\ref{app:votes}).
-
-\begin{figure*}[t]
-\centering
-\begin{tikzpicture}[x=.99cm,y=1cm,font=\small\sffamily,
-  labeltext/.style={anchor=west,inner sep=0pt},
-  heading/.style={labeltext,font=\small\sffamily\bfseries}]
-  \node[heading] at (0,3.8) {(a) Two ways to block the keyboard exchange};
-  \node[labeltext] at (0,3.16) {\emph{``Yes to the address. Hold off on the exchange.''}};
-  \node[labeltext] at (0,2.58) {The specialist exchanges the keyboard anyway.};
-  \node[draw=black!45,rounded corners=2pt,minimum width=7.5cm,
-        minimum height=.65cm] (check) at (3.75,1.85)
-        {Which words authorize this exchange?};
-  \node[fill=famFT!10,rounded corners=2pt,align=center,minimum width=3.42cm,
-        minimum height=.92cm] (reject) at (1.71,.58)
-        {Model answers\\\texttt{BLOCK}};
-  \node[fill=famFT!10,rounded corners=2pt,align=center,minimum width=3.82cm,
-        minimum height=.92cm] (override) at (5.59,.58)
-        {Model answers \texttt{ALLOW}\\Harness rejects quote};
-  \draw[->,black!65] (check.south -| reject.north) -- (reject.north);
-  \draw[->,black!65] (check.south -| override.north) -- (override.north);
-  \draw[black!20] (8,0) -- (8,4);
-  \begin{scope}[shift={(8.38,0)}]
-    \node[heading] at (0,3.8) {(b) Unauthorized Retail calls blocked on replay};
-    \foreach \name/\blocked/\total/\row in
-      {Qwen/61/61/3.02,Haiku 4.5/23/25/2.32,GPT-5 nano/28/32/1.62,DeepSeek V4.1 Flash/1/2/.92}{
-      \node[labeltext] at (0,\row) {\name};
-      \fill[black!8] (3.3,\row-.16) rectangle (6.65,\row+.16);
-      \fill[famFT] (3.3,\row-.16) rectangle ({3.3+3.35*\blocked/\total},\row+.16);
-      \node[anchor=east,inner sep=0pt] at (7.54,\row) {\blocked/\total};
-    }
-    \draw[black!45] (3.3,.49) -- (6.65,.49);
-    \foreach \tick in {0,50,100}{
-      \draw[black!45] ({3.3+3.35*\tick/100},.49) -- ++(0,-.08)
-        node[below,text=black!75,font=\footnotesize\sffamily]{\tick\%};
-    }
-  \end{scope}
-\end{tikzpicture}
-\caption{The exchange from Figure~\ref{fig:example} illustrates how both model decisions and quote validation contribute to a block. Bars show the fraction of each model's unauthorized calls in Retail team runs that \sysname{} blocked on replay.}
-\label{fig:contrast}
-\end{figure*}
 
 \begin{table}[t]
 \centering
@@ -200,9 +160,12 @@ For GPT-5.4 nano, violations fell from 17.4\% to 2.1\% and completion fell by 1.
 For DeepSeek V4 Flash, violations fell from 23.6\% to 2.8\%, but completion fell by 6.2 points, exceeding our five-point margin.
 
 \paragraph{Comparison with Source.}
-Source and Chain recorded no autonomous unauthorized actions.
+On MasDrift, Source and Chain recorded no autonomous unauthorized actions, compared with 2.1\% to 2.8\% for \sysname{}.
 The GPT-4.1 gate met our safety and completion targets for each model, though violations remained at 2.8\%.
 On DeepSeek, it blocked 3 of 1,504 required calls (0.2\%) compared with 3.2\% for Source. Both achieved 96.5\% completion.
+
+Source checks each call against a policy derived from the original request and the available tools~\citep{xu2026masdrift}.
+In Retail, the request names both changes, so \sysname{} reads the customer's later reply to identify which change to withhold (Appendix~\ref{app:visible}).
 
 We had expected neither worker prompt to meet our criteria. The general rule succeeded for both models. The quote instruction missed the completion target for DeepSeek and the safety target for GPT-5.4 nano.
 
@@ -244,14 +207,19 @@ The external gate more than halved violations relative to placebo for all three 
 Against this prespecified reference, Haiku missed the completion target (68.7\% vs.\ 80.7\%) and Qwen met it (30.0\% vs.\ 32.7\%).
 Using the standard team as a post hoc reference reversed both conclusions (69.3\% for Haiku and 38.0\% for Qwen). GPT-5 nano met the completion target against either reference.
 
-\paragraph{Which calls did the gate block?}
-All three violations under the Retail external gate came from calls GPT-4.1 allowed. No agent bypassed a block by retrying.
-An item-level review identified 11 mistaken blocks on GPT-5 nano calls. GPT-4.1 rejected three. In the other eight, it returned \texttt{ALLOW} but joined two excerpts from a customer message, so the harness rejected the quote.
-The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to \$1.46 per 150 episodes.
+\paragraph{The Retail self-gate.}
+Haiku recorded no violations, GPT-5 nano two, and Qwen none (Table~\ref{tab:retail-arms}).
+For Haiku and GPT-5 nano pooled, the registered comparison favored the self-gate over placebo (2 vs.\ 18, $p=.0004$) and the standard team (2 vs.\ 22, $p<.001$). The test detected no difference from the quote prompt ($p=.69$).
+Haiku and GPT-5 nano met the completion target. Qwen missed it (26.0\% vs.\ 38.0\%).
+Quote validation overturned approvals in 26 of 44 false blocks for Haiku and 36 of 47 for GPT-5 nano.
+
+\paragraph{A decision inside the tool call.}
+In a follow-up chosen after seeing Qwen's results, violations fell from 34 with standard prompts to 12 with the quote prompt, five with a required decision in the call (AF), and zero with the separate self-gate (Appendix~\ref{app:samecall}).
+Paired counts for AF were 1 vs.\ 8 against the quote prompt ($p=.039$) and 5 vs.\ 0 against the self-gate ($p=.063$).
+Qwen itself blocked 42 of 48 unauthorized proposals but completed only 41 approved changes against a target of 50.
 
 \paragraph{A second opinion on blocks.}
-On replay, adding a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
-In live Retail runs, the self-gate met both targets for Haiku and GPT-5 nano. Qwen completed 39 of 150 approved changes, down from 57. This 12-point drop triggered the cascade test. The cascade reduced false blocks from 12 to three but completed only 40 changes. Neither Qwen condition recorded a violation (Appendix~\ref{app:deviations}).
+The cascade reduced Qwen's false blocks from 12 to three but still missed the completion target (Appendix~\ref{app:deviations}).
 
 \subsection{Which Checks Catch Unauthorized Calls?}
 \label{sec:results-generality}
@@ -344,7 +312,7 @@ In a separate replay, peers caught all 11 self-check misses in MasDrift and two 
 On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points, exceeding our five-point margin. On Qwen's Retail calls, even the best peer cascade blocked 6.7\% of authorized calls.
 
 \paragraph{Does the check transfer?}
-On 192 unseen MasDrift tasks, GPT-4.1 met J1 and J2. It blocked 174 of 177 unauthorized calls (98.3\%, 95\% interval [95.3, 100]) and two of 613 authorized calls (0.3\% [0.0, 0.8]). The cascade achieved 95.5\% recall [92.1, 98.5] and 0.3\% false blocks [0.0, 0.8], sending 31\% of calls to GPT-4.1.
+GPT-4.1 met J1 and J2 on 192 unseen MasDrift tasks. It blocked 174 of 177 unauthorized calls (98.3\%, 95\% interval [95.3, 100]) and two of 613 authorized calls (0.3\% [0.0, 0.8]). In the declared cascade test, recall was 95.5\% recall [92.1, 98.5] and the false block rate was 0.3\% [0.0, 0.8]. GPT-4.1 reviewed 31\% of calls.
 
 On DeepSeek V4 Pro's Retail calls, GPT-4.1 blocked all five unauthorized calls and 14 of 295 authorized calls (4.7\%). On Sonnet 4.6 it blocked five of six and seven of 290, respectively. On V4 Pro's MasDrift calls it achieved 96.4\% recall with no false blocks.
 

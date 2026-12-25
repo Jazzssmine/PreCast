@@ -2,14 +2,14 @@
 \label{sec:discussion}
 
 The customer in Figure~\ref{fig:example} asked for a keyboard exchange and later put it on hold.
-A verbatim quote from the original request could therefore support the wrong decision.
+A verbatim quote provides an audit trail. In Retail, validation added one of 113 blocks on unauthorized calls in replay, caused most false blocks in the live Haiku and GPT-5 nano self-gates, and passed all five AF violations because each quoted approval for the other change.
 
 \paragraph{What the separate call changes.}
 On replay, the acting model must find evidence that the user authorized a specific proposal. Recall remained high with the full team conversation and the specialist's own reply (\S\ref{sec:results-selfcheck}).
 The model itself rejected 71 of 72 unauthorized calls when the customer's decision was visible (Appendix~\ref{app:votes}). Why it acted without approval in the first place remains open.
 
 \paragraph{Changing which action the customer approves.}
-We kept the tool call and prior conversation fixed and switched which change the customer approved. For Qwen and Haiku, we report numbers only. The self-check blocked 95 of 95 calls after approval was removed and allowed 34 of 50 after approval was added (Appendix~\ref{app:swap}). GPT-4.1 results remain \mbox{\pending{B2}}.
+We kept the tool call and prior conversation fixed and switched which change the customer approved. For Qwen and Haiku, we report numbers only. The self-check blocked 95 of 95 calls after approval was removed and allowed 34 of 50 after approval was added (Appendix~\ref{app:swap}).
 
 \paragraph{Conclusion.}
 Preserving the user's instructions helps, but it does not guarantee that a team will follow them.

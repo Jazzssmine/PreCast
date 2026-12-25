@@ -141,10 +141,7 @@ A peer can also review actions that the self-check would block. In four of the f
 \subsection{Which change did the customer approve?}
 \label{app:swap}
 
-\paragraph{Opening request.}
-The planned comparison asks GPT-4.1 to assess 294 proposed changes from the customer's opening request alone. Results remain \mbox{\pending{B1}}.
-
 \paragraph{Approval swap.}
 Of 247 calls with the decision visible, we excluded four ambiguous replies and 43 replies that could not be rewritten without reconstructing the coordinator's proposal. The self-check covers 145 of the remaining 200 calls, 63 by Qwen and 82 by Haiku. We kept the tool call and preceding conversation fixed, including the coordinator's original proposal.
 
-We report numbers only under the prespecified interpretation rule. Before the swap, the self-check allowed 78 of 95 approved calls and blocked all 50 withheld calls. After the swap, it blocked all 95 calls that lost approval and allowed 34 of 50 that gained it. These are final decisions after validation. The corresponding decision changes were 78 of 95 (82\%, 95\% interval [74, 90]) and 34 of 50 (68\% [54, 83]).
+We report numbers only, as specified in the declared swap analysis. Before the swap, the self-check allowed 78 of 95 approved calls and blocked all 50 withheld calls. After the swap, it blocked all 95 calls that lost approval and allowed 34 of 50 that gained it. These are final decisions after validation. The corresponding decision changes were 78 of 95 (82\%, 95\% interval [74, 90]) and 34 of 50 (68\% [54, 83]).

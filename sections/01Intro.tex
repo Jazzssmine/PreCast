@@ -14,36 +14,23 @@ Both actions match the original request. Only one has the customer's approval.
     \label{fig:example}
 \end{figure}
 
-A team can exceed its authority when a coordinator passes along a task but omits the restrictions that govern it~\citep{wang2026facts}.
-MasDrift~\citep{xu2026masdrift} traces such losses across handoffs and evaluates a defense that checks proposed actions against a policy derived from the original request.
-In the retail example, however, the catalog specialist can read both the original request and the subsequent instruction to wait.
-\emph{Can the same model that executed the exchange tell that the customer withheld approval?}
+Delegation can strip a task of its restrictions~\citep{wang2026facts,xu2026masdrift}. Here the specialist sees the instruction to wait. Models can recognize risks they fail to avoid~\citep{tang2025risk}. Can the specialist recognize that it lacked permission?
 
-The team's final message can leave the user unaware of a violation.
-In each of 182 MasDrift runs, we paired the first unauthorized action with an authorized action from the same run.
-An automated judge found that final messages mentioned the unauthorized action in 22.0\% of runs and the authorized action in 56.6\%.
-Drawing on studies of coordination failures~\citep{cemri2026multi} and runtime safeguards~\citep{wang2026agentspec,cuadron2025saber}, we examine individual tool calls to trace what the agent saw, what it did, and how it evaluated its own action.
+A user's authorization can change mid-conversation, and a team can preserve the latest decision yet fail to apply it.
+The acting turn requires no explicit judgment, but the same model usually rejects its own action when asked separately with the original prompt in view.
+\sysname{} requires that judgment before execution and a supporting quote for approval.
 
-\paragraph{When does passing on the request help?}
-In our MasDrift experiments, a single agent took no unauthorized actions in 288 runs.
-With one supervisor delegating to two workers, 20.5\% of runs included an unauthorized action.
-Giving each worker the original request reduced that rate to 1.0\%, while adding a neutral sentence left it at 21.7\%.
-In retail, specialists already shared the customer conversation.
-Across two models and 150 matched cases per model, teams executed the unapproved change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
-Across all models, the acting agent had the customer's exact decision in its prompt in 55 of 66 standard team violations (\S\ref{sec:results-gap}).
+\paragraph{Violations persist with the decision in view.}
+In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
+For Haiku and GPT-5 nano, 21 matched pairs had a violation only in the team run and five only in the solo run ($p=.0025$).
+On MasDrift, final messages mentioned unauthorized actions less often than authorized ones (22.0\% vs.\ 56.6\%).
 
-\paragraph{Can the acting model verify its own calls?}
-Language models can identify risks they fail to avoid when acting [LM Agents May Fail to Act on Their Own Risk Knowledge].
-We test whether this ability persists when the model sees the team interaction that preceded its own action.
-We replay logged tool calls and ask the acting model, in a separate call, to quote the user's authorization.
-Our procedure, \sysname{}, blocks a call unless the model approves it and the quote appears verbatim in the user's messages.
-On replay, this check blocked 94.2\% of unauthorized calls in retail and 96.2\% in MasDrift (\S\ref{sec:results-selfcheck}).
-Across five versions of the retail context, recall ranged from 93.1\% to 95.7\%, even when we included the full prompt and the agent's own reply.
+\paragraph{Actors recognize their own errors.}
+With the full prompt restored, the model answered \texttt{BLOCK} on 71 of 72 unauthorized Retail calls with the decision visible.
+In the broader Retail replay, the models themselves accounted for 112 of 113 blocks and quote validation for one.
+Recall ranged from 93.1\% to 95.7\% across five context views.
 
-\paragraph{What happens to approved work?}
-On replay, the same check also blocked 13.8\% of authorized calls in retail and 13.2\% in MasDrift.
-A team may recover from a mistaken block by asking for clarification, or it may abandon the task.
-We therefore run \sysname{} before execution and measure both violations and task completion (\S\ref{sec:results-gate}, \S\ref{sec:results-generality}).
-In the one-level MasDrift hierarchy, using the acting model as its own checker reduced the share of runs with a violation to below 3\% for both models.
-Task completion fell by 1.3 percentage points for GPT-5.4 nano and 6.2 for DeepSeek V4 Flash.
-For the customer in Figure~\ref{fig:example}, a successful check must prevent the keyboard exchange while still letting the address change go through.
+\paragraph{Requiring a decision reduces violations.}
+Qwen committed 34 violations with standard prompts, 12 with a quote prompt, five with a decision inside the tool call, and none with a separate self-check.
+The self-gate cut violations from 22 to 2 across Haiku and GPT-5 nano. Both met the completion target.
+We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4 Flash in MasDrift. The validator accepted quotes approving the wrong change.

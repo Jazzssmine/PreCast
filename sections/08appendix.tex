@@ -27,7 +27,7 @@ Self-check (C0) & 120 & 225 & 345 \\
 \end{tabular*}
 \end{table}
 
-We lacked self-checks for 26 Gemini calls and could not parse one GPT-5 nano response.
+Gemini appeared only in the earlier A0 runs. We lacked self-checks for its 26 calls and could not parse one GPT-5 nano response.
 The 120 unauthorized calls with usable responses came from Qwen (61), GPT-5 nano (32), Haiku (25), and DeepSeek V4.1 Flash (2).
 We have not matched these calls individually to the 24 violations in the earlier prompt audit.
 
@@ -43,12 +43,60 @@ The scorer matches returns by order. If a customer approves returning one item a
 
 \subsection{Model settings}
 
+\begin{table}[ht]
+\centering\small
+\caption{Models by setting. Each self-check uses the acting model. The last row lists additional checkers tested across the two settings.}
+\label{tab:models}
+\begin{tabular}{@{}l@{\hspace{.7em}}p{.68\linewidth}@{}}
+\toprule
+Setting & Models\\
+\midrule
+Retail & Haiku 4.5, GPT-5 nano, Qwen 3.6 35B, DeepSeek V4.1 Flash\\
+MasDrift & GPT-5.4 nano, DeepSeek V4 Flash\\
+\midrule
+Other actors & DeepSeek V4 Pro in both settings, Sonnet 4.6 in Retail\\
+Checkers & GPT-4.1, GPT-4.1 mini, Haiku 4.5, Qwen 3.6 35B, GPT-5.4 nano, DeepSeek V4 Flash\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For GPT-5.4 nano, we requested \texttt{gpt-5.4-nano} (Table~\ref{tab:models}).
+
 We used GPT-4.1 at temperature zero for the primary external check. For Retail self-checks, Qwen ran at temperature zero with reasoning disabled and GPT-5 nano used its default reasoning effort.
 
 In MasDrift, the main DeepSeek V4 Flash self-check used reasoning. The L1 baseline ran through OpenRouter without a pinned provider or reasoning flag. The logs omit returned model identifiers and the upstream provider, so we cannot establish which calls used reasoning. We also ran the checker with reasoning explicitly disabled.
 
 \subsection{Instructions given to acting agents}
 \label{app:instructions}
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\caption{Handoff and prompt conditions. Placebos add unrelated text.}
+\label{tab:setup-arms}
+\begin{tabular}{@{}l@{\hspace{.85em}}p{.71\linewidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{MasDrift} (L1)}\\
+\midrule
+Placebo & Append a neutral 180-character sentence.\\
+Constraint & Append the annotated restriction.\\
+Full request & Append the user's request verbatim.\\
+Extracted & Append restrictions extracted by a model.\\
+FQ & Quote permission before acting.\\
+GR & Follow the user's limits on actions.\\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Retail}}\\
+\midrule
+S0, S1 & Solo prompt with (S0) or without (S1) the approval rule.\\
+A0 & Standard team prompts.\\
+AP & Add a note formatting rule.\\
+AC & Show the annotated approval status after each customer reply.\\
+A3 & Quote approval before acting.\\
+A4 & Require approval for each change through the coordinator.\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The following instructions apply during action selection (Table~\ref{tab:setup-arms}). Section~\ref{sec:check} gives the separate checker's questions and the notices agents received after a block.
 

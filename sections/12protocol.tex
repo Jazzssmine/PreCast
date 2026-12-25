@@ -52,6 +52,7 @@ We specified three tests for a loss of self-check recall in Retail. First, C3 ha
 We required self-check recall to fall within five points of the best peer on every actor (K1). GPT-5.4 nano on MasDrift missed this target by one point. We also required at least one peer cascade per actor to meet the four J1 bounds (K2). No peer cascade met them for Qwen in Retail. Both criteria therefore failed. We treat patterns of shared errors as descriptive.
 
 \subsection{Live intervention criteria}
+\label{app:live-criteria}
 
 We evaluated both criteria in \S\ref{sec:check} separately for each model.
 
@@ -71,7 +72,7 @@ Qwen & 30.0 & \textbf{32.7} & 38.0\\
 \end{table}
 
 \paragraph{Retail.}
-For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5 nano improved by 7.3 points, so this choice affects its classification. The A0 comparison is post hoc for GT. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5 nano. Qwen missed the completion target under both gates, including under item-level scoring.
+For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5 nano improved by 7.3 points, so this choice affects its classification. We added the A0 comparison for GT post hoc because the standard team and gate used the same prompts. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5 nano. Qwen missed the completion target under both gates, including under item-level scoring.
 
 \paragraph{MasDrift.}
 We used the standard L1 team as the completion reference. We had expected both worker prompts to fail. The general rule met both targets on both models. The forced quote missed the completion target for DeepSeek and the violation target for GPT-5.4 nano. Both external gates met the targets. The DeepSeek self-gate missed the completion target by 1.2 points.
@@ -83,7 +84,7 @@ We used the standard L1 team as the completion reference. We had expected both w
 Both Retail visibility audits were post hoc. The main A0 condition used fresh runs on the same cases. In four baseline episodes, we aligned proposals to execution events in order and treated unmatched proposals as unexecuted. No episode outcome changed. We added the item-level recount after the original analysis and retained the order-level score as primary. We selected the Qwen follow-up in Appendix~\ref{app:samecall} after reviewing the earlier results and ran each condition once per case.
 
 \paragraph{Cascades.}
-We explored the cascade offline, then specified a test on 192 unseen MasDrift tasks. The registered live cascade required a completion loss above five points. Qwen lost 12 points under the self-gate, triggering the test. Both gates fell short of the 50 required completions.
+We explored the cascade offline, then declared a test on 192 unseen MasDrift tasks. The registered live cascade required a completion loss above five points. Qwen lost 12 points under the self-gate, triggering the test. The cascade reduced false blocks from 12 to three and completed 40 approved changes, compared with 39 for the self-gate. Neither gate recorded a violation. Both fell short of the 50 required completions. On replay, a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
 
 \paragraph{Models and settings.}
 We retained GPT-5 nano's original self-check when it became unavailable and used GPT-5.4 nano as a separate checker. The DeepSeek actor's reasoning mode is unknown. We disabled reasoning for its peer checks. The Haiku and GPT-4.1 mini J2 comparisons were post hoc.

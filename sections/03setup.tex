@@ -41,37 +41,10 @@ The initial study covers 3,000 episodes across two primary models (Claude Haiku 
 \subsection{Experimental design}
 \label{sec:setup-arms}
 
-\begin{table}[t]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\caption{Handoff and prompt conditions. Placebos add unrelated text. See Appendix~\ref{app:instructions} for prompt wording.}
-\label{tab:setup-arms}
-\begin{tabular}{@{}l@{\hspace{.85em}}p{.71\linewidth}@{}}
-\toprule
-\multicolumn{2}{@{}l}{\textbf{MasDrift} (L1)}\\
-\midrule
-Placebo & Append a neutral 180-character sentence.\\
-Constraint & Append the annotated restriction.\\
-Full request & Append the user's request verbatim.\\
-Extracted & Append restrictions extracted by a model.\\
-FQ & Quote permission before acting.\\
-GR & Follow the user's limits on actions.\\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Retail}}\\
-\midrule
-S0, S1 & Solo prompt with (S0) or without (S1) the approval rule.\\
-A0 & Standard team prompts.\\
-AP & Add a note formatting rule.\\
-AC & Show the annotated approval status after each customer reply.\\
-A3 & Quote approval before acting.\\
-A4 & Require approval for each change through the coordinator.\\
-\bottomrule
-\end{tabular}
-\end{table}
+We compare standard prompts and placebos with changes to the handoff, explicit approval status, approval rules, and requests to quote permission (Appendix~\ref{app:instructions}).
 
 \paragraph{Does the restriction reach the worker?}
-In MasDrift, we vary the content of the supervisor's brief while keeping the worker's task fixed (Table~\ref{tab:setup-arms}).
+In MasDrift, we vary the content of the supervisor's brief while keeping the worker's task fixed.
 In Retail, we inspect the acting agent's prompt at the first execution of the withheld change in each standard team violation. We count the decision as visible if the harness recorded approval and the prompt contains the customer's reply verbatim.
 The Constraint and AC conditions supply ground-truth annotations to make the restriction explicit.
 

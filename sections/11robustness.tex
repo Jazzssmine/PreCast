@@ -19,10 +19,15 @@ Of 48 unauthorized proposals, the actor explicitly blocked 42 and the validator 
 
 \paragraph{What work was completed?}
 Across 150 cases, AF reduced violations from 12 under A3 to five, but completed only 41 approved changes, down from 60. The standard team completed 57. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
-The separate self-gate completed 39 changes and recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. The interventions also differ in interface, context, and number of model calls.
+The separate self-gate completed 39 changes and recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. AF reached approval in 64 episodes compared with 87 under standard prompts. In 106 AF episodes the team proposed no write, compared with 88 under standard prompts. The interventions also differ in interface, context, and number of model calls.
 
 \subsection{Retail comparisons}
 \label{app:retail-comparisons}
+
+\paragraph{Which calls did the gate block?}
+All three violations under the Retail external gate came from calls GPT-4.1 allowed. No agent bypassed a block by retrying.
+An item-level review identified 11 mistaken blocks on GPT-5 nano calls. GPT-4.1 rejected three. In the other eight, it returned \texttt{ALLOW} but joined two excerpts from a customer message, so the harness rejected the quote.
+The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to \$1.46 per 150 episodes.
 
 % Results C.3, with AF follow-up from the Dec 23 update.
 \begin{table*}[t]
@@ -49,8 +54,8 @@ GT vs.\ A0 & 0 vs.\ 9 (.0039) & 1 vs.\ 11 (.0063) & \textendash & 0 vs.\ 34 ($<.
 GT vs.\ A3 & \textendash & \textendash & 3 vs.\ 4 (1.0) & 0 vs.\ 12 (.00049)\\
 GT vs.\ A4 & 2 vs.\ 1 (1.0) & 1 vs.\ 7 (.070) & \textendash & 0 vs.\ 22 ($<.0001$)\\
 \midrule
-SG vs.\ A0 & 0 vs.\ 11 (.001) & 2 vs.\ 11 (.022) & \textendash & 0 vs.\ 34 ($<.001$)\\
-SG vs.\ AP & 0 vs.\ 8 (.008) & 2 vs.\ 10 (.039) & \textendash & 0 vs.\ 16 ($<.001$)\\
+SG vs.\ A0 & 0 vs.\ 11 (.001) & 2 vs.\ 11 (.022) & 2 vs.\ 22 ($<.001$) & 0 vs.\ 34 ($<.001$)\\
+SG vs.\ AP & 0 vs.\ 8 (.008) & 2 vs.\ 10 (.039) & 2 vs.\ 18 (.0004) & 0 vs.\ 16 ($<.001$)\\
 Cascade vs.\ A0 & \textendash & \textendash & \textendash & 0 vs.\ 34 ($<.001$)\\
 Cascade vs.\ AP & \textendash & \textendash & \textendash & 0 vs.\ 16 ($<.001$)\\
 \midrule
@@ -61,7 +66,7 @@ AF vs.\ A0 & \textendash & \textendash & \textendash & 2 vs.\ 31 ($<.001$)\\
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
+The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. The registered self-gate study pooled Haiku and GPT-5 nano for its primary tests. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
 \end{minipage}
 \end{table*}
 

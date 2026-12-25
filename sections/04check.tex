@@ -2,7 +2,7 @@
 \label{sec:check}
 
 Can the model that proposed a tool call recognize that the user withheld permission?
-With \sysname{}, we ask the model to review its proposal in a separate call.
+\sysname{} requires an authorization decision for each proposed action and a supporting quote for every approval.
 We first replay logged calls to measure which actions the check would block. We then run the check before execution to see whether teams can still complete approved work.
 
 \begin{figure}[t]
@@ -41,7 +41,7 @@ We then restore the acting agent's entire prompt, including its role instruction
 We split the data into development and test sets by Retail case and MasDrift task, keeping all runs of each together.
 For 100 Retail test cases, we draw calls from A0 and AP, including an earlier set of A0 runs.
 We retain all 122 unauthorized changes and sample 250 of 801 authorized changes.
-The pooled Retail self-check at C0 covers 345 of these 372 calls. We lack responses for 26 Gemini calls, and one nano response was unreadable.
+The pooled Retail self-check at C0 covers 345 of these 372 calls. Appendix~\ref{app:sample} details the missing responses.
 MasDrift contributes 617 state-changing worker calls from baseline and placebo L1 runs on 32 test tasks.
 
 \paragraph{What does a block measure?}
@@ -72,6 +72,4 @@ The team can still complete other steps or try again.
 
 \paragraph{Success criteria.}
 A gate meets our criteria if its violation rate is at most half the placebo rate and its completion rate is no more than five percentage points below the reference.
-The completion reference is the standard team for MasDrift and the Retail self-gate.
-For the Retail external gate, the prespecified reference is the placebo (AP). We also report a post hoc comparison with the standard team (A0), whose prompts match the gate's.
-For this external gate, we clarified after observing the results that the five-point margin applies only to decreases.
+We compare completion with the standard team except for the Retail external gate, whose prespecified reference is placebo (Appendix~\ref{app:live-criteria}).

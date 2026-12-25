@@ -1,13 +1,11 @@
 \begin{abstract}
-When language model agents delegate tasks, is preserving the user's instructions enough to prevent unauthorized actions?
-In a one-level hierarchy on MasDrift, giving workers the original request reduced the share of runs with an unauthorized action from 20.5\% to 1.0\%.
-In our retail study, customers approved only one of two proposed changes.
-Teams made the unapproved change in 22 of 300 episodes, compared with 6 of 300 for agents working alone.
+In agent teams, a user can approve one part of a request and put another on hold after delegation.
+In Retail, teams using Claude Haiku 4.5 or GPT-5 nano executed the withheld change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
 Across all standard teams, the acting agent had the customer's exact decision in its prompt in 55 of 66 violations.
-We then tested whether the same model could catch its own errors.
-Our procedure, \sysname{}, asks the acting model in a separate call to quote the words authorizing each proposed action.
-It blocks the action unless the model approves it and the quote appears verbatim in the user's messages.
-On replay, this check blocked 94.2\% of unauthorized tool calls in retail and 96.2\% in MasDrift.
-On a separate sample of 72 unauthorized retail calls with the decision visible, the model itself rejected 71 when given its full original context.
-In live MasDrift runs, checking before execution brought the violation rate below 3\% for both models, with task completion falling by up to 6.2 percentage points.
+On a separate sample of 72 unauthorized calls with the decision visible, the same model answered \texttt{BLOCK} in 71 when asked to review the call with its original prompt.
+\sysname{} requires an authorization decision before execution and a supporting quote for approval.
+The acting model, an external checker, or a cascade of the two can make the decision.
+In live Retail runs, the self-gate cut violations from 22 to 2 for Haiku and GPT-5 nano combined. Both met the completion target.
+For Qwen, violations fell from 34 to 0, but completion of approved work fell by 12.0 percentage points.
+On MasDrift, the self-gate brought violations below 3\% for both models, with completion down by up to 6.2 points.
 \end{abstract}

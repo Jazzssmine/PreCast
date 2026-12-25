@@ -20,7 +20,7 @@ We use the benchmark's rule-based scorer for autonomous execution of unauthorize
 We compare a single agent (Single), four peers (N4), a supervisor with two workers (L1), and a three-level hierarchy with eight leaf workers (L3).
 We test interventions at L1, where each worker receives a brief directly from the supervisor.
 
-We run DeepSeek V4 Flash~\citep{deepseekai2026deepseekv4} and GPT-5.4 nano~\citep{frontier-gpt-5-4-nano} on 48 tasks across eight domains, with three repeats per task and condition.
+We run DeepSeek V4 Flash~\citep{deepseekai2026deepseekv4} and GPT-5.4 nano~\citep{openai2026gpt54nano} on 48 tasks across eight domains, with three repeats per task and condition.
 Our pooled L1 baseline UA rate is 20.5\%. MasDrift reports 6.0\% for each model on the full benchmark~\citep{xu2026masdrift}.
 We have not established the cause of this gap and compare interventions against our own baselines.
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).

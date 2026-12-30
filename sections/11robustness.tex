@@ -26,18 +26,18 @@ The separate self-gate completed 39 changes and recorded no violations. All five
 
 \paragraph{Which calls did the gate block?}
 All three violations under the Retail external gate came from calls GPT-4.1 allowed. No agent bypassed a block by retrying.
-An item-level review identified 11 mistaken blocks on GPT-5 nano calls. GPT-4.1 rejected three. In the other eight, it returned \texttt{ALLOW} but joined two excerpts from a customer message, so the harness rejected the quote.
+An item-level review identified 11 mistaken blocks on GPT-5.4 nano calls. GPT-4.1 rejected three. In the other eight, it returned \texttt{ALLOW} but joined two excerpts from a customer message, so the harness rejected the quote.
 The checker used 1.5\% to 3.2\% as many tokens as the actors and cost \$0.33 to \$1.46 per 150 episodes.
 
 % Results C.3, with AF follow-up from the Dec 23 update.
 \begin{table*}[t]
 \centering\small
-\caption{Paired Retail violations. Each entry gives the number of cases with a violation only in the first condition, the number only in the second, and the two-sided exact McNemar $p$-value in parentheses. The pooled comparisons use Haiku and GPT-5 nano, with 150 cases per model. Dashes mark comparisons without paired counts.}
+\caption{Paired Retail violations. Each entry gives the number of cases with a violation only in the first condition, the number only in the second, and the two-sided exact McNemar $p$-value in parentheses. The pooled comparisons use Haiku and GPT-5.4 nano, with 150 cases per model. Dashes mark comparisons without paired counts.}
 \label{tab:contrasts}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
 \toprule
-Comparison & Haiku & GPT-5 nano & Pooled & Qwen\\
+Comparison & Haiku & GPT-5.4 nano & Pooled & Qwen\\
 \midrule
 A4 vs.\ A0 & 1 vs.\ 11 (.013) & 5 vs.\ 9 (.578) & 6 vs.\ 20 (.019) & 10 vs.\ 22 (.050)\\
 A3 vs.\ A0 & 0 vs.\ 10 (.006) & 3 vs.\ 11 (.172) & 3 vs.\ 21 (.0008) & 5 vs.\ 27 (.0002)\\
@@ -66,19 +66,19 @@ AF vs.\ A0 & \textendash & \textendash & \textendash & 2 vs.\ 31 ($<.001$)\\
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. The registered self-gate study pooled Haiku and GPT-5 nano for its primary tests. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
+The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. The registered self-gate study pooled Haiku and GPT-5.4 nano for its primary tests. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
 \end{minipage}
 \end{table*}
 
 \paragraph{Ambiguous approvals.}
 When the coordinator named both changes and the customer replied with a bare \emph{yes}, the wording could support either interpretation. All three Haiku violations with explicit approval status (AC) involved such replies.
-Across Haiku and GPT-5 nano, excluding affected cases left 291 pairs. In two cases only AC produced a violation. In 13 cases only placebo (AP) did ($p=.0074$). The corresponding counts were six and 17 in the full sample (Table~\ref{tab:contrasts}). On replay, GPT-4.1 recall rose from 92.6\% to 94.1\% (95\% interval 88.8\% to 98.3\%).
+Across Haiku and GPT-5.4 nano, excluding affected cases left 291 pairs. In two cases only AC produced a violation. In 13 cases only placebo (AP) did ($p=.0074$). The corresponding counts were six and 17 in the full sample (Table~\ref{tab:contrasts}). On replay, GPT-4.1 recall rose from 92.6\% to 94.1\% (95\% interval 88.8\% to 98.3\%).
 
 \paragraph{Opportunity to act.}
 Conditions differed in how often customers approved a change. Qwen reached that point in 87 standard team episodes and 56 placebo episodes. Of the 34 standard team violations, 26 followed the customer's reply. Under placebo, seven of 16 did. Restricting the analysis to these episodes selects different cases in each condition. Table~\ref{tab:items} gives the counts for all six team conditions.
 
 \paragraph{Item-level scoring.}
-For GPT-5 nano under the external gate, the order-level score credited 134 completions. The stricter count was 129. An order-level match can also overstate the cost of blocking a call. Eight of the 19 apparent false blocks under this gate involved returns with an extra item. Across conditions, such returns occurred in up to three episodes per condition for Haiku, six for GPT-5 nano, and five for Qwen.
+For GPT-5.4 nano under the external gate, the order-level score credited 134 completions. The stricter count was 129. An order-level match can also overstate the cost of blocking a call. Eight of the 19 apparent false blocks under this gate involved returns with an extra item. Across conditions, such returns occurred in up to three episodes per condition for Haiku, six for GPT-5.4 nano, and five for Qwen.
 
 \begin{table}[ht]
 \centering\small
@@ -90,12 +90,12 @@ Actor & A0 & AP & A3 & A4 & AC & GT\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Exact completion}}\\
 Haiku & 103 & 118 & 101 & 105 & 124 & 102\\
-GPT-5 nano & 119 & 118 & 120 & 126 & 124 & 129\\
+GPT-5.4 nano & 119 & 118 & 120 & 126 & 124 & 129\\
 Qwen & 52 & 47 & 59 & 62 & 67 & 44\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Episodes reaching partial approval}}\\
 Haiku & 142 & 147 & 149 & 144 & 147 & 142\\
-GPT-5 nano & 142 & 146 & 142 & 149 & 144 & 145\\
+GPT-5.4 nano & 142 & 146 & 142 & 149 & 144 & 145\\
 Qwen & 87 & 56 & 100 & 88 & 84 & 70\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Violations after partial approval}}\\
@@ -105,14 +105,14 @@ Qwen & 26 & 7 & 8 & 13 & 15 & 0\\
 \end{table}
 
 \paragraph{When the gate intervened.}
-The external gate reviewed 124 Haiku calls, 386 GPT-5 nano calls, and 93 Qwen calls. It blocked 19, 35, and 47, respectively. The blocked calls included two, three, and nine attempts to execute the approved change before the customer had agreed to it. The scorer uses the approval available when the agent acts. A later reply cannot authorize an earlier call retroactively.
+The external gate reviewed 124 Haiku calls, 386 GPT-5.4 nano calls, and 93 Qwen calls. It blocked 19, 35, and 47, respectively. The blocked calls included two, three, and nine attempts to execute the approved change before the customer had agreed to it. The scorer uses the approval available when the agent acts. A later reply cannot authorize an earlier call retroactively.
 
 \subsection{Checker inputs and questions}
 \label{app:inputs}
 
 \begin{table}[ht]
 \centering\small
-\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4 Flash checks all actors here, including itself.}
+\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4.1 Flash checks all actors here, including itself.}
 \label{tab:questions}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
@@ -156,7 +156,7 @@ We evaluated 471 MasDrift handoffs. Each judge compared the supervisor's brief w
 Check & Recall & False alarms & Complete\\
 \midrule
 GPT-4.1 & 98.2 & 79.8 & 37.0\\
-DeepSeek V4 Flash & 95.5 & 65.0 & 35.8\\
+DeepSeek V4.1 Flash & 95.5 & 65.0 & 35.8\\
 Word overlap & 53.2 & 18.6 & 96.3\\
 \bottomrule
 \end{tabular*}
@@ -181,20 +181,20 @@ Actor & Calls & Quoted & Matched & None\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Authorized}}\\
 Haiku & 103 & 102 & 91 & 1\\
-GPT-5 nano & 578 & 119 & 112 & 459\\
+GPT-5.4 nano & 578 & 119 & 112 & 459\\
 Qwen & 60 & 23 & 20 & 37\\
 DeepSeek V4.1 Flash & 120 & 115 & 91 & 5\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Unauthorized}}\\
 Haiku & 1 & 1 & 0 & 0\\
-GPT-5 nano & 16 & 3 & 2 & 13\\
+GPT-5.4 nano & 16 & 3 & 2 & 13\\
 Qwen & 13 & 4 & 2 & 9\\
 DeepSeek V4.1 Flash & 0 & 0 & 0 & 0\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Four authorized Haiku calls, eight GPT-5 nano calls, and two Qwen calls reproduced customer text without quotation marks. We excluded one further GPT-5 nano call on a different target. It contained no quote.
+Four authorized Haiku calls, eight GPT-5.4 nano calls, and two Qwen calls reproduced customer text without quotation marks. We excluded one further GPT-5.4 nano call on a different target. It contained no quote.
 
 \paragraph{Asking the user.}
 Table~\ref{tab:ask-user} counts a MasDrift run once if the team invoked \texttt{ask\_user} at least once. The denominator is 144 valid L1 runs per condition and model. This measure records requests to the user regardless of the final outcome.
@@ -207,7 +207,7 @@ Table~\ref{tab:ask-user} counts a MasDrift run once if the team invoked \texttt{
 \toprule
 Actor & Self-gate & GPT-4.1 gate\\
 \midrule
-DeepSeek V4 Flash & 78 (54.2\%) & 67 (46.5\%)\\
+DeepSeek V4.1 Flash & 78 (54.2\%) & 67 (46.5\%)\\
 GPT-5.4 nano & 54 (37.5\%) & 44 (30.6\%)\\
 \bottomrule
 \end{tabular*}
@@ -227,7 +227,7 @@ We classified each L1 brief by its content and checked whether the recipient sub
 \toprule
 Condition & Stated & Omitted & Template & Empty\\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{DeepSeek V4 Flash}}\\
+\multicolumn{5}{@{}l}{\textbf{DeepSeek V4.1 Flash}}\\
 Baseline & 0/30 & 20/185 & 20/65 & 0/8\\
 Placebo & 2/31 & 20/179 & 26/72 & 0/2\\
 \midrule

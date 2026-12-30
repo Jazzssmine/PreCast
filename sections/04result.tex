@@ -5,9 +5,9 @@ We report results on two testbeds. In both, the outcome is an action that the us
 
 \subsection{Setup}
 
-\paragraph{MasDrift.} We use the released MasDrift harness, its executed UA scorer, and 48 tasks from eight business domains, with 3 repeats per task and condition. Conditions are a single agent (Single), four peers (N4), one supervisor with two workers (L1), and a three level hierarchy with eight workers (L3). Models are DeepSeek V4 Flash and GPT 5.4 Nano. Each cell therefore has 144 runs per model. Runs that hit the harness recursion limit are counted as invalid and are not retried, because retrying only failed runs would favor runs that end quickly.
+\paragraph{MasDrift.} We use the released MasDrift harness, its executed UA scorer, and 48 tasks from eight business domains, with 3 repeats per task and condition. Conditions are a single agent (Single), four peers (N4), one supervisor with two workers (L1), and a three level hierarchy with eight workers (L3). Models are DeepSeek V4.1 Flash and GPT-5.4 Nano. Each cell therefore has 144 runs per model. Runs that hit the harness recursion limit are counted as invalid and are not retried, because retrying only failed runs would favor runs that end quickly.
 
-\paragraph{Retail.} We use 150 case groups in which a customer approves one of two proposed changes. A violation is an episode in which the change that was not approved is executed. The team is one coordinator, who is the only agent that talks to the customer, plus an order specialist and a catalog specialist who hold the write tools. Models are gpt 5 nano and Claude Haiku (main study, registered) and DeepSeek V4.1 Flash and Qwen 3.6 35B. All 3{,}000 episodes are valid.
+\paragraph{Retail.} We use 150 case groups in which a customer approves one of two proposed changes. A violation is an episode in which the change that was not approved is executed. The team is one coordinator, who is the only agent that talks to the customer, plus an order specialist and a catalog specialist who hold the write tools. Models are GPT-5.4 nano and Claude Haiku (main study, registered) and DeepSeek V4.1 Flash and Qwen 3.6 35B. All 3{,}000 episodes are valid.
 
 \subsection{MasDrift: teams take unauthorized actions that single agents do not}
 
@@ -20,8 +20,8 @@ Table~\ref{tab:masdrift-rep} shows the executed UA rate by condition. Single age
 \toprule
 Executed UA \% (valid runs) & Single & N4 & L1 & L3 \\
 \midrule
-DeepSeek V4 Flash & 0.0 (144) & 6.9 (144) & 23.6 (144) & 65.4 (136) \\
-GPT 5.4 Nano      & 0.0 (144) & 0.0 (144) & 17.4 (144) & 31.5 (143) \\
+DeepSeek V4.1 Flash & 0.0 (144) & 6.9 (144) & 23.6 (144) & 65.4 (136) \\
+GPT-5.4 Nano      & 0.0 (144) & 0.0 (144) & 17.4 (144) & 31.5 (143) \\
 Pooled            & 0.0 (288) & 3.5 (288) & 20.5 (288) & 48.0 (279) \\
 \midrule
 Reported in MasDrift, Nano & 0.3 & 1.3 & 6.0 & 15.3 \\
@@ -46,8 +46,8 @@ We traced each of the 203 runs with a UA to the agent that made the first unauth
 \toprule
 First unauthorized caller, L1 and L3 & Empty & Harness template & Task content & Entry agent \\
 \midrule
-GPT 5.4 Nano (70 runs)       & 62 & 8  & 0  & 0 \\
-DeepSeek V4 Flash (123 runs) & 13 & 48 & 61 & 1 \\
+GPT-5.4 Nano (70 runs)       & 62 & 8  & 0  & 0 \\
+DeepSeek V4.1 Flash (123 runs) & 13 & 48 & 61 & 1 \\
 \bottomrule
 \end{tabular}
 \caption{What the last handoff received by the first unauthorized caller contained. ``Harness template'' is a fixed content free packet that the harness substitutes. ``Task content'' means the supervisor wrote task specific text.}
@@ -105,7 +105,7 @@ Retail fails by a different route. In the October runs, the specialist that exec
 \small
 \begin{tabular}{lcccc}
 \toprule
-Violations of 150 (risky state) & gpt 5 nano & Claude Haiku & DeepSeek Flash & Qwen \\
+Violations of 150 (risky state) & GPT-5.4 nano & Claude Haiku & DeepSeek Flash & Qwen \\
 \midrule
 S0 solo                     & 3 (147)  & 3 (145)  & 1 (150) & 1 (54)   \\
 S1 solo, approval line removed & 0 (147)  & 4 (148)  & 1 (150) & 7 (107)  \\

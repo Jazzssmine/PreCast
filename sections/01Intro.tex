@@ -23,7 +23,7 @@ We study Retail, a customer-service setting where customers approve one of two p
 
 \paragraph{Violations persist with the decision in view.}
 In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
-For Haiku and GPT-5 nano, 21 matched pairs had a violation only in the team run and five only in the solo run ($p=.0025$).
+For Haiku and GPT-5.4 nano, 21 matched pairs had a violation only in the team run and five only in the solo run ($p=.0025$).
 On MasDrift, final messages mentioned unauthorized actions less often than authorized ones (22.0\% vs.\ 56.6\%).
 
 \paragraph{Actors recognize their own errors.}
@@ -33,5 +33,5 @@ Recall ranged from 93.1\% to 95.7\% across five context views.
 
 \paragraph{Requiring a decision reduces violations.}
 Qwen committed 34 violations with standard prompts, 12 with a quote prompt, five with a decision inside the tool call, and none with a separate self-check.
-The self-gate cut violations from 22 to 2 across Haiku and GPT-5 nano. Both met the completion target.
-We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4 Flash in MasDrift. The validator accepted quotes approving the wrong change.
+The self-gate cut violations from 22 to 2 across Haiku and GPT-5.4 nano. Both met the completion target.
+We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4.1 Flash in MasDrift. The validator accepted quotes approving the wrong change.

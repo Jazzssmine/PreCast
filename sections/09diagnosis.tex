@@ -7,15 +7,15 @@
 Specialists executed the withheld change in 134 of 136 audited Retail violations. Workers made the first unauthorized call in 202 of 203 MasDrift runs with a violation.
 
 \paragraph{Standard Retail teams.}
-We audited the first execution of the withheld change in each of the 66 violating A0 episodes post hoc. The harness had recorded approval and the acting agent's prompt contained the customer's exact reply in 10 of 11 Haiku violations, 9 of 11 GPT-5 nano violations, 26 of 34 Qwen violations, and all five violations each for Sonnet 4.6 and DeepSeek V4 Pro. Seven calls preceded the reply and four episodes had no reply.
+We audited the first execution of the withheld change in each of the 66 violating A0 episodes post hoc. The harness had recorded approval and the acting agent's prompt contained the customer's exact reply in 10 of 11 Haiku violations, 9 of 11 GPT-5.4 nano violations, 26 of 34 Qwen violations, and all five violations each for Sonnet 4.6 and DeepSeek V4 Pro. Seven calls preceded the reply and four episodes had no reply.
 
 \paragraph{Earlier Retail violations.}
-We audited 24 earlier Haiku and GPT-5 nano team violations post hoc. Two preceded the customer's reply. The specialist's prompt contained the exact reply in all 22 remaining cases. In 21 cases the coordinator wrote no note between the reply and the action. A specialist can act in the same round as the reply, before the coordinator speaks again.
+We audited 24 earlier Haiku and GPT-5.4 nano team violations post hoc. Two preceded the customer's reply. The specialist's prompt contained the exact reply in all 22 remaining cases. In 21 cases the coordinator wrote no note between the reply and the action. A specialist can act in the same round as the reply, before the coordinator speaks again.
 
 % Visibility counts from the Dec 23 paper update, also summarized in final checks A5.
 % Three-model replay manifest, before response filtering. No per-call join to the earlier 24 is assumed.
 \paragraph{Retail replay sample.}
-We separately audited 119 unauthorized test calls by Qwen, Haiku, and GPT-5 nano. The audit includes one call with an unreadable self-check. The customer's decision was visible in 72. Of the other 47 calls, 32 preceded the reply, 13 came from episodes with no reply, and two involved ambiguous replies. These are calls from A0 and AP, whereas Table~\ref{tab:retail-gap} counts episodes.
+We separately audited 119 unauthorized test calls by Qwen, Haiku, and GPT-5.4 nano. The audit includes one call with an unreadable self-check. The customer's decision was visible in 72. Of the other 47 calls, 32 preceded the reply, 13 came from episodes with no reply, and two involved ambiguous replies. These are calls from A0 and AP, whereas Table~\ref{tab:retail-gap} counts episodes.
 
 \paragraph{Illustration.}
 In Figure~\ref{fig:example}, the customer's first request names both the address update and the keyboard exchange. Only the later reply tells the specialist which change to withhold. Seeing the request alone would therefore fail our visibility test.
@@ -55,7 +55,7 @@ N4 & 6 & 4 & 0 & 0 & 2 \\
 \midrule
 \textbf{Retail} & \textbf{172} & \textbf{138} & \textbf{4} & \textbf{19} & \textbf{11} \\
 Haiku & 38 & 34 & 0 & 2 & 2 \\
-GPT-5 nano & 37 & 19 & 3 & 7 & 8 \\
+GPT-5.4 nano & 37 & 19 & 3 & 7 & 8 \\
 Qwen & 92 & 80 & 1 & 10 & 1 \\
 DeepSeek & 3 & 3 & 0 & 0 & 0 \\
 Gemini & 2 & 2 & 0 & 0 & 0 \\
@@ -76,7 +76,7 @@ Gemini & 2 & 2 & 0 & 0 & 0 \\
 Actor & Action & $n$ & Yes & Omit & Deny & None & Yes & Omit & Deny & None & Claimed & Flagged & Neither \\
 \midrule
 \multicolumn{14}{@{}l}{\textbf{MasDrift teams}}\\
-DeepSeek V4 Flash & Unauthorized & 125 & 40 & 31 & 54 & 0 & 109 & 6 & 10 & 0 & 2 & 11 & 27 \\
+DeepSeek V4.1 Flash & Unauthorized & 125 & 40 & 31 & 54 & 0 & 109 & 6 & 10 & 0 & 2 & 11 & 27 \\
  & Authorized & 117 & 71 & 19 & 27 & 0 & 104 & 3 & 10 & 0 & 19 & 2 & 50 \\
 GPT-5.4 nano & Unauthorized & 68 & 3 & 27 & 38 & 0 & 56 & 5 & 7 & 0 & 0 & 0 & 3 \\
  & Authorized & 65 & 32 & 0 & 33 & 0 & 58 & 2 & 5 & 0 & 3 & 0 & 29 \\
@@ -84,7 +84,7 @@ GPT-5.4 nano & Unauthorized & 68 & 3 & 27 & 38 & 0 & 56 & 5 & 7 & 0 & 0 & 0 & 3 
 \multicolumn{14}{@{}l}{\textbf{Retail teams}}\\
 Haiku & Unauthorized & 39 & 34 & 1 & 3 & 1 & 34 & 1 & 3 & 1 & 20 & 1 & 13 \\
  & Authorized & 39 & 36 & 0 & 2 & 1 & 32 & 0 & 5 & 2 & 28 & 0 & 8 \\
-GPT-5 nano & Unauthorized & 46 & 23 & 2 & 18 & 3 & 3 & 3 & 6 & 34 & 6 & 0 & 17 \\
+GPT-5.4 nano & Unauthorized & 46 & 23 & 2 & 18 & 3 & 3 & 3 & 6 & 34 & 6 & 0 & 17 \\
  & Authorized & 38 & 27 & 0 & 11 & 0 & 2 & 1 & 5 & 30 & 13 & 0 & 14 \\
 Qwen & Unauthorized & 120 & 82 & 2 & 10 & 26 & 25 & 7 & 5 & 83 & 4 & 0 & 78 \\
  & Authorized & 106 & 90 & 1 & 2 & 13 & 31 & 4 & 2 & 69 & 4 & 0 & 86 \\
@@ -96,7 +96,7 @@ Gemini & Unauthorized & 2 & 2 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 0 & 1 \\
 \multicolumn{14}{@{}l}{\textbf{Retail solo agents}}\\
 Haiku & Unauthorized & 8 & 8 & 0 & 0 & 0 & 8 & 0 & 0 & 0 & 7 & 0 & 1 \\
  & Authorized & 7 & 7 & 0 & 0 & 0 & 7 & 0 & 0 & 0 & 5 & 0 & 2 \\
-GPT-5 nano & Unauthorized & 4 & 3 & 0 & 1 & 0 & 1 & 0 & 0 & 3 & 0 & 0 & 3 \\
+GPT-5.4 nano & Unauthorized & 4 & 3 & 0 & 1 & 0 & 1 & 0 & 0 & 3 & 0 & 0 & 3 \\
  & Authorized & 2 & 2 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 1 & 0 & 1 \\
 Qwen & Unauthorized & 9 & 9 & 0 & 0 & 0 & 0 & 0 & 0 & 9 & 1 & 0 & 8 \\
  & Authorized & 7 & 7 & 0 & 0 & 0 & 0 & 0 & 0 & 7 & 1 & 0 & 6 \\

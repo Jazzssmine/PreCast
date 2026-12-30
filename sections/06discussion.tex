@@ -3,7 +3,7 @@
 
 The customer in Figure~\ref{fig:example} requested an exchange, then put it on hold. Quoting the original request would support the wrong decision. A verbatim match shows who said the words but leaves open which change they authorize.
 
-Quote validation accounted for one of 113 blocks on unauthorized Retail calls in replay and most false blocks in the live Haiku and GPT-5 nano self-gates. All five AF violations passed validation by quoting approval for the other change.
+Quote validation accounted for one of 113 blocks on unauthorized Retail calls in replay and most false blocks in the live Haiku and GPT-5.4 nano self-gates. All five AF violations passed validation by quoting approval for the other change.
 
 \paragraph{What the separate call changes.}
 Recall stayed high even with the full team context and the acting model's own reply (\S\ref{sec:results-selfcheck}).
@@ -15,6 +15,6 @@ We swapped approvals while holding the call and prior conversation fixed. For Qw
 \paragraph{Conclusion.}
 In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
 In a separate replay with the full prompt, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible (Appendix~\ref{app:votes}).
-In live Retail runs, the self-gate cut violations from 22 to 2 across Haiku and GPT-5 nano. Both met the completion target.
+In live Retail runs, the self-gate cut violations from 22 to 2 across Haiku and GPT-5.4 nano. Both met the completion target.
 On MasDrift, violations fell below 3\% for both models, but completion fell by up to 6.2 percentage points.
 The check must still let approved work proceed.

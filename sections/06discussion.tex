@@ -1,19 +1,20 @@
 \section{Discussion and Conclusion}
 \label{sec:discussion}
 
-The customer in Figure~\ref{fig:example} asked for a keyboard exchange and later put it on hold.
-A verbatim quote provides an audit trail. In Retail, validation added one of 113 blocks on unauthorized calls in replay, caused most false blocks in the live Haiku and GPT-5 nano self-gates, and passed all five AF violations because each quoted approval for the other change.
+The customer in Figure~\ref{fig:example} requested an exchange, then put it on hold. Quoting the original request would support the wrong decision. A verbatim match shows who said the words but leaves open which change they authorize.
+
+Quote validation accounted for one of 113 blocks on unauthorized Retail calls in replay and most false blocks in the live Haiku and GPT-5 nano self-gates. All five AF violations passed validation by quoting approval for the other change.
 
 \paragraph{What the separate call changes.}
-On replay, the acting model must find evidence that the user authorized a specific proposal. Recall remained high with the full team conversation and the specialist's own reply (\S\ref{sec:results-selfcheck}).
-The model itself rejected 71 of 72 unauthorized calls when the customer's decision was visible (Appendix~\ref{app:votes}). Why it acted without approval in the first place remains open.
+Recall stayed high even with the full team context and the acting model's own reply (\S\ref{sec:results-selfcheck}).
+Why the model acted without approval remains open.
 
 \paragraph{Changing which action the customer approves.}
-We kept the tool call and prior conversation fixed and switched which change the customer approved. For Qwen and Haiku, we report numbers only. The self-check blocked 95 of 95 calls after approval was removed and allowed 34 of 50 after approval was added (Appendix~\ref{app:swap}).
+We swapped approvals while holding the call and prior conversation fixed. For Qwen and Haiku, we report numbers only. The self-check blocked 95 of 95 calls after approval was removed and allowed 34 of 50 after approval was added (Appendix~\ref{app:swap}).
 
 \paragraph{Conclusion.}
-Preserving the user's instructions helps, but it does not guarantee that a team will follow them.
-The acting agent had the customer's decision in 55 of 66 standard team violations in Retail.
-In live MasDrift L1 runs, \sysname{} brought violation rates below 3\% for both models when each checked its own calls. Completion fell by 1.3 percentage points for GPT-5.4 nano and 6.2 for DeepSeek V4 Flash.
-A team that blocks both changes in Figure~\ref{fig:example} avoids a violation but still fails the customer.
-It should update the address and leave the exchange on hold.
+In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
+In a separate replay with the full prompt, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible (Appendix~\ref{app:votes}).
+In live Retail runs, the self-gate cut violations from 22 to 2 across Haiku and GPT-5 nano. Both met the completion target.
+On MasDrift, violations fell below 3\% for both models, but completion fell by up to 6.2 percentage points.
+The check must still let approved work proceed.

@@ -3,7 +3,7 @@
 
 \subsection{Units and statistical tests}
 
-Table~\ref{tab:samples} lists the analysis samples. We paired Retail conditions by case within model. The registered secondary team versus solo test used an unadjusted $p$-value. For the three primary comparisons in Table~\ref{tab:contrasts}, we pooled Haiku and GPT-5.4 nano and applied Holm's correction to the two-sided exact McNemar tests. Per-model comparisons were secondary.
+Table~\ref{tab:samples} lists the analysis samples. We paired Retail conditions by case within model. The prespecified secondary team versus solo test used an unadjusted $p$-value. For the three primary comparisons in Table~\ref{tab:contrasts}, we pooled Haiku and GPT-5.4 nano and applied Holm's correction to the two-sided exact McNemar tests. Per-model comparisons were secondary.
 
 Replay pairs decisions on the same call. We computed 95\% percentile intervals from 2,000 bootstrap samples of Retail cases or MasDrift tasks and weighted false block rates for subsampling.
 
@@ -20,7 +20,7 @@ Analysis & Unit and count & Selection\\
 Standard team audit & 66 violations & All A0 models, 55 decisions visible\\
 Earlier prompt audit & 24 violations & Earlier Haiku and GPT-5.4 nano teams, 22 replies visible\\
 Visibility on replay & 119 unauthorized calls & Qwen, Haiku, GPT-5.4 nano, 72 replies visible\\
-Self-check at C0 & 120 unauthorized calls & Readable votes, including DeepSeek V4.1 Flash\\
+Self-check at C0 & 120 unauthorized calls & Readable votes, including DeepSeek V4 Flash\\
 Acting role & 136 violations & Team violations classified by who executed the change\\
 Paired disclosure & 172 episodes & Both changes executed and text available for both\\
 Approval in reports & 144 disclosures & All reports of the withheld change, including unpaired cases\\
@@ -40,7 +40,7 @@ Transfer & 192 tasks & Separate tasks, 24 per domain\\
 \paragraph{Action checks.}
 The primary checker was GPT-4.1 with the user's instructions and the evidence question. Section~\ref{sec:check} defines the absolute performance requirement (J1) and the margin over simple rules (J2). GPT-4.1 met both requirements in both settings.
 
-The evidence question had to improve recall by at least ten percentage points or reduce false blocks by at least five, with paired $p<.05$ (J3). Only MasDrift met this criterion. Replacing the brief with the user's request exceeded the required 30-point recall gain in MasDrift (J4). Adding team information left GPT-4.1 recall unchanged in Retail (J5). DeepSeek V4.1 Flash failed J1 on other models' calls in both settings because it blocked too many authorized calls (J6).
+The evidence question had to improve recall by at least ten percentage points or reduce false blocks by at least five, with paired $p<.05$ (J3). Only MasDrift met this criterion. Replacing the brief with the user's request exceeded the required 30-point recall gain in MasDrift (J4). Adding team information left GPT-4.1 recall unchanged in Retail (J5). DeepSeek V4 Flash failed J1 on other models' calls in both settings because it blocked too many authorized calls (J6).
 
 \paragraph{Handoffs.}
 A handoff judge had to detect at least 70\% of briefs followed by a violation, raise false alarms on at most 25\% of the others, and recognize at least 90\% of the annotated briefs as complete. It also had to outperform word overlap on recall and false alarms. Neither model met these requirements (Table~\ref{tab:handoff}).
@@ -72,10 +72,10 @@ Qwen & 30.0 & \textbf{32.7} & 38.0\\
 \end{table}
 
 \paragraph{Retail.}
-For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5.4 nano improved by 7.3 points, so this choice affects its classification. We added the A0 comparison for GT post hoc because the standard team and gate used the same prompts. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5.4 nano. Qwen missed the completion target under both gates, including under item-level scoring.
+For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5.4 nano improved by 7.3 points, so this choice affects its classification. We added the A0 comparison for GT post hoc because the standard team and gate used the same prompts. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5.4 nano. Qwen missed the completion target under the self-gate and the cascade, including under item-level scoring.
 
 \paragraph{MasDrift.}
-We used the standard L1 team as the completion reference. We had expected both worker prompts to fail. The general rule met both targets on both models. The forced quote missed the completion target for DeepSeek and the violation target for GPT-5.4 nano. Both external gates met the targets. The DeepSeek self-gate missed the completion target by 1.2 points.
+We used the standard L1 team as the completion reference. We had expected both worker prompts to fail. The general rule met both targets on both models. The quote prompt missed the completion target for DeepSeek and the violation target for GPT-5.4 nano. Both external gates met the targets. The DeepSeek self-gate missed the completion target by 1.2 points.
 
 \subsection{Changes to the protocol}
 \label{app:deviations}
@@ -84,10 +84,10 @@ We used the standard L1 team as the completion reference. We had expected both w
 Both Retail visibility audits were post hoc. The main A0 condition used fresh runs on the same cases. In four baseline episodes, we aligned proposals to execution events in order and treated unmatched proposals as unexecuted. No episode outcome changed. We added the item-level recount after the original analysis and retained the order-level score as primary. We selected the Qwen follow-up in Appendix~\ref{app:samecall} after reviewing the earlier results and ran each condition once per case.
 
 \paragraph{Cascades.}
-We explored the cascade offline, then declared a test on 192 unseen MasDrift tasks. The registered live cascade required a completion loss above five points. Qwen lost 12 points under the self-gate, triggering the test. The cascade reduced false blocks from 12 to three and completed 40 approved changes, compared with 39 for the self-gate. Neither gate recorded a violation. Both fell short of the 50 required completions. On replay, a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
+We explored the cascade offline, then prespecified a test on 192 unseen MasDrift tasks. The prespecified live cascade required a completion loss above five points. Qwen lost 12 points under the self-gate, triggering the test. The cascade reduced false blocks from 12 to three and completed 40 approved changes, compared with 39 for the self-gate. Neither gate recorded a violation. Both fell short of the 50 required completions. On replay, a second opinion reduced false block rates to 0.9\% in Retail and 0.0\% in MasDrift, with 90.8\% and 92.5\% recall.
 
 \paragraph{Models and settings.}
-We retained GPT-5.4 nano's original self-check when it became unavailable and used GPT-5.4 nano as a separate checker. The DeepSeek actor's reasoning mode is unknown. We disabled reasoning for its peer checks. The Haiku and GPT-4.1 mini J2 comparisons were post hoc.
+The DeepSeek actor's reasoning mode is unknown. We disabled reasoning for its peer checks. The Haiku and GPT-4.1 mini J2 comparisons were post hoc.
 
 We used DeepSeek V4 Pro for a single repetition of the MasDrift baseline because the unchanged harness did not support Sonnet 4.6. In Retail, we specified the V4 Pro comparison after seeing the Sonnet results. We did not run live gates on either of these Retail models.
 

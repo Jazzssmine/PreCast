@@ -28,10 +28,11 @@ On MasDrift, final messages mentioned unauthorized actions less often than autho
 
 \paragraph{Actors recognize their own errors.}
 With the full prompt restored, the model answered \texttt{BLOCK} on 71 of 72 unauthorized Retail calls with the decision visible.
-In the broader Retail replay, the models themselves accounted for 112 of 113 blocks and quote validation for one.
+On all readable calls with the full prompt, the model itself answered \texttt{BLOCK} on 113 of 119 unauthorized calls and 18 of 174 authorized calls (95.0\% vs.\ 10.3\%, Table~\ref{tab:view-split}).
+With just the conversation and lookups, models accounted for 112 of 113 blocks and quote validation for one.
 Recall ranged from 93.1\% to 95.7\% across five context views.
 
 \paragraph{Requiring a decision reduces violations.}
 Qwen committed 34 violations with standard prompts, 12 with a quote prompt, five with a decision inside the tool call, and none with a separate self-check.
-The self-gate cut violations from 22 to 2 across Haiku and GPT-5.4 nano. Both met the completion target.
-We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4.1 Flash in MasDrift. The validator accepted quotes approving the wrong change.
+Across Haiku and GPT-5.4 nano, violations fell from 22 with standard prompts to four with the quote prompt and two with the self-gate. Both met the self-gate completion target.
+We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4 Flash in MasDrift. The validator accepted quotes approving the wrong change.

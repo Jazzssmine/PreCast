@@ -20,7 +20,7 @@ We use the benchmark's rule-based scorer for autonomous execution of unauthorize
 We compare a single agent (Single), four peers (N4), a supervisor with two workers (L1), and a three-level hierarchy with eight leaf workers (L3).
 We test interventions at L1, where each worker receives a brief directly from the supervisor.
 
-We run DeepSeek V4.1 Flash~\citep{xu2026deepseek} and GPT-5.4 nano~\citep{openai2026gpt54nano} on 48 tasks across eight domains, with three repeats per task and condition.
+We run DeepSeek V4 Flash~\citep{xu2026deepseek} and GPT-5.4 nano on 48 tasks across eight domains, with three repeats per task and condition.
 Our pooled L1 baseline UA rate is 20.5\%. MasDrift reports 6.0\% for each model on the full benchmark~\citep{xu2026masdrift}.
 We have not established the cause of this gap and compare interventions against our own baselines.
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
@@ -36,20 +36,21 @@ A solo agent speaks with the customer and executes changes.
 In a team, only the coordinator speaks with the customer. The coordinator, order specialist, and catalog specialist share the conversation, tool results, and notes.
 For each model and condition tested, we run one episode on each of 150 matched cases.
 We compare solo and team runs within each model using exact McNemar tests paired by case.
-The initial study covers 3,000 episodes across two primary models (Claude Haiku 4.5 and GPT-5.4 nano) and two additional models (Qwen 3.6 35B and DeepSeek V4.1 Flash).
+Our 3,000 episodes cover Haiku 4.5 and GPT-5.4 nano (primary), plus \mbox{Qwen3.6-35B-A3B} and DeepSeek V4 Flash.
+Retail and MasDrift share GPT-5.4 nano and DeepSeek V4 Flash. Retail adds Claude Haiku 4.5 and Qwen.
 
 \subsection{Experimental design}
 \label{sec:setup-arms}
 
-We compare standard prompts and placebos with changes to the handoff, explicit approval status, approval rules, and requests to quote permission (Appendix~\ref{app:instructions}).
+Appendix~\ref{app:instructions} lists the standard prompts, placebos, handoff variants, approval rules, and quote prompts.
 
 \paragraph{Does the restriction reach the worker?}
 In MasDrift, we vary the content of the supervisor's brief while keeping the worker's task fixed.
 In Retail, we inspect the acting agent's prompt at the first execution of the withheld change in each standard team violation. We count the decision as visible if the harness recorded approval and the prompt contains the customer's reply verbatim.
-The Constraint and AC conditions supply ground-truth annotations to make the restriction explicit.
+The Annotated restriction and AC conditions supply ground-truth annotations to make the restriction explicit.
 
 \paragraph{Does the worker check before acting?}
-In each setting we compare a reminder of the approval rule (GR or A4) with an instruction to quote permission in the acting turn (FQ or A3).
+We compare the quote prompt with the general rule in MasDrift (FQ vs.\ GR) and the approval rule in Retail (A3 vs.\ A4).
 Both leave execution up to the worker.
 Section~\ref{sec:check} tests a separate check that can prevent execution. We include Source and Chain as L1 baselines.
 

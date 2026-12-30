@@ -4,13 +4,14 @@
 The customer in Figure~\ref{fig:example} requested an exchange, then put it on hold. Quoting the original request would support the wrong decision. A verbatim match shows who said the words but leaves open which change they authorize.
 
 Quote validation accounted for one of 113 blocks on unauthorized Retail calls in replay and most false blocks in the live Haiku and GPT-5.4 nano self-gates. All five AF violations passed validation by quoting approval for the other change.
+In Retail the decision carries the effect and the quote requirement mostly adds false blocks. On MasDrift the evidence question raised GPT-4.1 recall from 83.3\% to 95.2\%.
 
 \paragraph{What the separate call changes.}
 Recall stayed high even with the full team context and the acting model's own reply (\S\ref{sec:results-selfcheck}).
 Why the model acted without approval remains open.
 
 \paragraph{Changing which action the customer approves.}
-We swapped approvals while holding the call and prior conversation fixed. For Qwen and Haiku, we report numbers only. The self-check blocked 95 of 95 calls after approval was removed and allowed 34 of 50 after approval was added (Appendix~\ref{app:swap}).
+Appendix~\ref{app:swap} reports the approval swap results.
 
 \paragraph{Conclusion.}
 In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.

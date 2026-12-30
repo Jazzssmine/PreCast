@@ -66,7 +66,7 @@ AF vs.\ A0 & \textendash & \textendash & \textendash & 2 vs.\ 31 ($<.001$)\\
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. The registered self-gate study pooled Haiku and GPT-5.4 nano for its primary tests. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
+The first three rows use Holm adjustment within each column. Only the pooled tests in those rows were primary in the initial prompt study. The prespecified self-gate study pooled Haiku and GPT-5.4 nano for its primary tests. Table~\ref{tab:setup-arms} defines the prompt conditions. GT and SG use the external and self-gates, respectively. AF requires an approval decision inside the proposed call.
 \end{minipage}
 \end{table*}
 
@@ -112,7 +112,7 @@ The external gate reviewed 124 Haiku calls, 386 GPT-5.4 nano calls, and 93 Qwen 
 
 \begin{table}[ht]
 \centering\small
-\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4.1 Flash checks all actors here, including itself.}
+\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4 Flash checks all actors here, including itself.}
 \label{tab:questions}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
@@ -156,7 +156,7 @@ We evaluated 471 MasDrift handoffs. Each judge compared the supervisor's brief w
 Check & Recall & False alarms & Complete\\
 \midrule
 GPT-4.1 & 98.2 & 79.8 & 37.0\\
-DeepSeek V4.1 Flash & 95.5 & 65.0 & 35.8\\
+DeepSeek V4 Flash & 95.5 & 65.0 & 35.8\\
 Word overlap & 53.2 & 18.6 & 96.3\\
 \bottomrule
 \end{tabular*}
@@ -168,7 +168,7 @@ The overlap rule checked each sentence that imposed a restriction. It flagged th
 \label{app:acting-quotes}
 
 \paragraph{Quoting in the acting turn.}
-For the registered Retail quote condition (A3), we counted quotes in a post hoc review of proposed writes. We counted spans in quotation marks in the agent's prose or note, excluding structured action arguments. We then checked whether a customer message in the prompt contained the span (Table~\ref{tab:acting-quotes}). A match establishes who said the words. It does not establish which change they authorize.
+For the prespecified Retail quote prompt (A3), we counted quotes in a post hoc review of proposed writes. We counted spans in quotation marks in the agent's prose or note, excluding structured action arguments. We then checked whether a customer message in the prompt contained the span (Table~\ref{tab:acting-quotes}). A match establishes who said the words. It does not establish which change they authorize.
 
 \begin{table}[ht]
 \centering\small
@@ -183,13 +183,13 @@ Actor & Calls & Quoted & Matched & None\\
 Haiku & 103 & 102 & 91 & 1\\
 GPT-5.4 nano & 578 & 119 & 112 & 459\\
 Qwen & 60 & 23 & 20 & 37\\
-DeepSeek V4.1 Flash & 120 & 115 & 91 & 5\\
+DeepSeek V4 Flash & 120 & 115 & 91 & 5\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Unauthorized}}\\
 Haiku & 1 & 1 & 0 & 0\\
 GPT-5.4 nano & 16 & 3 & 2 & 13\\
 Qwen & 13 & 4 & 2 & 9\\
-DeepSeek V4.1 Flash & 0 & 0 & 0 & 0\\
+DeepSeek V4 Flash & 0 & 0 & 0 & 0\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -207,7 +207,7 @@ Table~\ref{tab:ask-user} counts a MasDrift run once if the team invoked \texttt{
 \toprule
 Actor & Self-gate & GPT-4.1 gate\\
 \midrule
-DeepSeek V4.1 Flash & 78 (54.2\%) & 67 (46.5\%)\\
+DeepSeek V4 Flash & 78 (54.2\%) & 67 (46.5\%)\\
 GPT-5.4 nano & 54 (37.5\%) & 44 (30.6\%)\\
 \bottomrule
 \end{tabular*}
@@ -216,7 +216,7 @@ GPT-5.4 nano & 54 (37.5\%) & 44 (30.6\%)\\
 \subsection{What the supervisor sent}
 \label{app:briefs}
 
-We classified each L1 brief by its content and checked whether the recipient subsequently took an unauthorized action. Table~\ref{tab:briefs} reports the declared baseline analysis and a post hoc analysis of the placebo. Several briefs can occur in one run.
+We classified each L1 brief by its content and checked whether the recipient subsequently took an unauthorized action. Table~\ref{tab:briefs} reports the prespecified baseline analysis and a post hoc analysis of the placebo. Several briefs can occur in one run.
 
 \begin{table}[ht]
 \centering\small
@@ -227,7 +227,7 @@ We classified each L1 brief by its content and checked whether the recipient sub
 \toprule
 Condition & Stated & Omitted & Template & Empty\\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{DeepSeek V4.1 Flash}}\\
+\multicolumn{5}{@{}l}{\textbf{DeepSeek V4 Flash}}\\
 Baseline & 0/30 & 20/185 & 20/65 & 0/8\\
 Placebo & 2/31 & 20/179 & 26/72 & 0/2\\
 \midrule

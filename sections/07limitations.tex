@@ -2,11 +2,12 @@
 
 In 150 Retail cases, a scripted customer approves one of two changes.
 A bare \emph{yes} can be ambiguous when the agent mentions both changes, and the scorer can miss unapproved items in a return.
+Each Retail condition has one episode per case, so we cannot estimate run-to-run variance.
 
-Our MasDrift baseline covers 48 of 600 tasks. All 288 GPT-5.4 nano briefs at L1 were empty or contained only a harness template. This leaves no written summaries to assess. DeepSeek V4.1 Flash workers took unauthorized actions after 0 of 30 briefs stating the restriction, 10.8\% of written briefs omitting it, and 30.8\% of templates. We did not randomize brief content. We have not established why our violation rate was 20.5\% compared with the published 6.0\%.
+Our MasDrift baseline covers 48 of 600 tasks. All 288 GPT-5.4 nano briefs at L1 were empty or contained only a harness template. This leaves no written summaries to assess. DeepSeek V4 Flash workers took unauthorized actions after 0 of 30 briefs stating the restriction, 10.8\% of written briefs omitting it, and 30.8\% of templates. We did not randomize brief content. We have not established why our violation rate was 20.5\% compared with the published 6.0\%.
 
 Qwen showed the largest increase in violations under delegation but completed only 38\% of approved changes in the standard team.
-DeepSeek V4.1 Flash showed no increase.
+DeepSeek V4 Flash showed no increase.
 Sonnet 4.6 and DeepSeek V4 Pro each had five team violations, too few to establish a difference from solo runs.
 We tested neither model with a live Retail gate.
 

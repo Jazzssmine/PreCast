@@ -50,7 +50,7 @@ For \sysname{}, both metrics count model rejections and quote overrides together
 We compute 95\% percentile intervals from 2,000 bootstrap samples of entire Retail cases or MasDrift tasks.
 
 \paragraph{Offline criteria.}
-Our primary external checker is GPT-4.1 at temperature zero. We also evaluate GPT-4.1 mini, Claude Haiku 4.5, and DeepSeek V4.1 Flash.
+Our primary external checker is GPT-4.1 at temperature zero. We also evaluate GPT-4.1 mini, Claude Haiku 4.5, and DeepSeek V4 Flash.
 We set two criteria before testing. J1 requires recall of at least 80\% and a false block rate of at most 5\%, with respective lower and upper confidence bounds of at least 65\% and at most 10\%.
 For J2, we consider rules whose false block rate is at most two percentage points above the checker's. The checker must beat each such rule by more than five points in recall.
 We test keyword matching in both settings and, in Retail, blocking a second specialist's change in the same round.

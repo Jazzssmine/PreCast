@@ -13,16 +13,18 @@ In retail, we ask whether violations persist when specialists see the customer's
 $\tau$-bench scores completion against a target database state~\citep{yao2024tau}.
 AuthorizationBench shows that agents can reach a goal through unauthorized actions~\citep{zhang2026act}.
 FIDA-Bench examines which deviations agents disclose in their final messages~\citep{yang2026did}.
-We pair authorized and unauthorized actions within each run to test whether teams mention them equally often in their final messages.
+We compare disclosure of authorized and unauthorized actions within each run.
 
 \paragraph{Verifying one's own actions.}
 In a separate call, a model can flag risks in an action it proposed~\citep{tang2025lm}.
 Since models sometimes adopt a user's views~\citep{sharma2024towards} or follow a peer's incorrect reasoning~\citep{wynn2025talk}, we ask whether verification depends on removing team context.
-We replay each retail call with the same authorization question across five views, from the customer conversation to the acting model's full prompt and original reply.
+We ask the same question across five views of each Retail call.
 
 \paragraph{Runtime safeguards.}
-AgentDojo studies actions induced by malicious tool outputs~\citep{debenedetti2024agentdojo}. Our agents can exceed their authority even without an attacker.
+AgentDojo studies actions induced by malicious tool outputs~\citep{debenedetti2024agentdojo}.
 AgentSpec enforces developer-defined rules~\citep{wang2026agentspec}, and SABER combines verification and reflection before actions that change external state~\citep{cuadron2025saber}.
 In coding agents, making permissions explicit improves judgments on recorded actions~\citep{yang2026explicit}.
-In \sysname{}, the model judges whether the user authorized the action. The harness separately checks that the supporting quote appears verbatim in the user's messages.
-We measure false blocks on replay and task completion under live enforcement.
+AuthGateBench evaluates LLMs as authorization gates on benign requests, using paired cases that differ only in the request~\citep{zhuang2026authgatebench}.
+The Authorization Drift Benchmark measures agents that exceed their authorization without an adversary~\citep{cao2026authorization}.
+We study the same decision inside agent teams, where the approval arrives mid-conversation.
+In \sysname{}, the model judges authorization and the harness checks the quote against the user's words. We measure false blocks on replay and completion in live runs.

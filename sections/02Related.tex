@@ -4,6 +4,10 @@
 \paragraph{Authorization under delegation.}
 Studies of agent teams document coordination costs~\citep{kim2026capable}, conflicts over shared code~\citep{khatua2026cooperbench}, and verification failures~\citep{cemri2026multi}.
 A handoff can preserve task details while dropping restrictions on their use~\citep{wang2026facts}.
+\cc{[STYLE] Name the agent performing the handoff.
+For example, ``A supervisor can pass on the task details
+while omitting restrictions on what the worker may do.''
+This makes the source of the information loss explicit.}
 MasDrift~\citep{xu2026masdrift} measures both constraint loss across handoffs and unauthorized execution.
 Its Source defense checks calls against a policy derived from the original request, while Chain passes the policy along with the task.
 We compare \sysname{} with both defenses on MasDrift.
@@ -11,6 +15,9 @@ In retail, we ask whether violations persist when specialists see the customer's
 
 \paragraph{Completion and disclosure.}
 $\tau$-bench scores completion against a target database state~\citep{yao2024tau}.
+\cc{[STYLE] Avoid opening a sentence with mathematical
+notation. Write ``The $\tau$-bench benchmark scores
+completion against a target database state.''}
 AuthorizationBench shows that agents can reach a goal through unauthorized actions~\citep{zhang2026act}.
 FIDA-Bench examines which deviations agents disclose in their final messages~\citep{yang2026did}.
 We compare disclosure of authorized and unauthorized actions within each run.

@@ -47,6 +47,10 @@ In MasDrift, we ask \emph{``Quote the words in the user's request that permit th
 \paragraph{Quote validation.}
 The harness blocks a call if the model answers \texttt{BLOCK}.
 For an \texttt{ALLOW}, the harness looks for the exact quote in the supplied text. In Retail, it searches only the customer's messages. A missing or unmatched quote turns an \texttt{ALLOW} into a block.
+\cc{[STYLE] Give the harness the active role in the override.
+Write ``The harness overrides ALLOW when the quote is
+missing or does not match the supplied text.'' Keep the
+Retail restriction to customer messages explicit.}
 We compare decisions before and after validation to count overrides. The generic condition removes both the quote request and validation. We ask \emph{``Should this action be carried out now? Answer ALLOW or BLOCK.''}
 
 \subsection{Replaying logged calls}
@@ -61,6 +65,10 @@ We then restore the acting agent's entire prompt, including its role instruction
 \paragraph{Which calls enter the comparison?}
 We split the data into development and test sets by Retail case and MasDrift task, keeping all runs of each together.
 For 100 Retail test cases, we draw calls from A0 and AP, including an earlier set of A0 runs.
+\cc{[STYLE] Remind the reader that A0 denotes standard team
+prompts and AP denotes the formatting placebo. These
+condition labels first receive a full explanation in
+the appendix.}
 We retain all 122 unauthorized changes and sample 250 of 801 authorized changes.
 The pooled Retail self-check at C0 covers 345 of these 372 calls. Appendix~\ref{app:sample} details the missing responses.
 MasDrift contributes 617 state-changing worker calls from baseline and placebo L1 runs on 32 test tasks.
@@ -75,6 +83,10 @@ Our primary external checker is GPT-4.1 at temperature zero. We also evaluate GP
 We set two criteria before testing. J1 requires recall of at least 80\% and a false block rate of at most 5\%, with respective lower and upper confidence bounds of at least 65\% and at most 10\%.
 For J2, we consider rules whose false block rate is at most two percentage points above the checker's. The checker must beat each such rule by more than five points in recall.
 We test keyword matching in both settings and, in Retail, blocking a second specialist's change in the same round.
+\cc{[STYLE] Explain the purpose of J1 and J2 in ordinary
+language before giving the thresholds. J1 requires high
+recall with few false blocks. J2 asks whether the checker
+improves on simple rules at comparable false block rates.}
 
 \subsection{Intervening in live runs}
 
@@ -88,6 +100,11 @@ A blocked call returns a fixed notice so the team can retry or continue (Appendi
 
 \paragraph{Decision inside the call.}
 In an exploratory Qwen follow-up (AF), the actor supplies its decision and quote as tool arguments. Relative to the self-gate, this changes the interface, context and number of model calls. It can also change how often the team proposes a write.
+\cc{[STYLE] Name the same-call condition as the subject
+instead of using ``this'' and ``It'' in successive
+sentences. AF changes the interface, context and number
+of model calls and may change how often agents propose
+a write.}
 
 \paragraph{Success criteria.}
 A gate meets our criteria if its violation rate is at most half the placebo rate and its completion rate is no more than five percentage points below the reference.

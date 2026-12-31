@@ -93,6 +93,10 @@ and retain the broader comparison as supporting evidence.}
 
 \paragraph{Does the harness account for the blocks?}
 At C0 the broader Retail sample includes DeepSeek and calls before the reply. Of 120 unauthorized calls, the model rejected 112 and quote validation blocked one more (113 total).
+\cc{[STYLE] Make each source of blocking the subject of
+its own sentence. For example, ``The acting models rejected
+112 of 120 unauthorized calls. The harness blocked one
+additional call when its quote failed validation.''}
 After validation, recall was 94.2\% in Retail (95\% interval 89.3\% to 98.2\%) and 96.2\% in MasDrift (93.4\% to 98.9\%, Table~\ref{tab:selfcheck}).
 
 \begin{table}[t]
@@ -184,6 +188,10 @@ We had expected neither worker prompt to meet our criteria. The general rule suc
 On MasDrift, Source and Chain recorded no autonomous unauthorized actions, compared with 2.1\% to 2.8\% for \sysname{}.
 The GPT-4.1 gate met our safety and completion targets for each model, though violations remained at 2.8\%.
 On DeepSeek, it blocked 3 of 1,504 required calls (0.2\%) compared with 3.2\% for Source. Both achieved 96.5\% completion.
+\cc{[STYLE] Replace ``it'' with ``the GPT-4.1 gate'' and
+name DeepSeek V4 Flash as the actor. The paragraph compares
+multiple models and defenses, so the reader should not
+have to infer which system blocked the required calls.}
 
 Source checks each call against a policy derived from the original request and the available tools~\citep{xu2026masdrift}.
 In Retail, the request names both changes, so \sysname{} reads the customer's later reply to identify which change to withhold (Appendix~\ref{app:visible}).
@@ -232,6 +240,10 @@ The GPT-4.1 gate cut violations from 18 with placebo to three ($p=.00073$, Table
 For Qwen, even the formatting placebo reduced violations from 34 to 16.
 With explicit approval status, Qwen still made 20 unapproved changes, 15 after the customer replied.
 With the GPT-4.1 gate, Qwen committed no violations, down from 12 with the quote prompt ($p=.00049$). It also completed fewer approved changes (45 vs.\ 60).
+\cc{[STYLE] Replace ``It also completed fewer approved
+changes'' with ``Qwen completed 45 approved changes
+with the external gate and 60 with the quote prompt.''
+Name both conditions alongside their outcomes.}
 
 \paragraph{Completion depends on the comparison.}
 The external gate more than halved violations relative to placebo for all three Retail models.
@@ -285,6 +297,10 @@ GPT-4.1 mini met J1 only on MasDrift. Haiku failed J1 in both settings. We asses
 DeepSeek's MasDrift row covers GPT-5.4 nano's 275 calls with reasoning on. Table~\ref{tab:questions} adds DeepSeek's own calls, and Table~\ref{tab:peer-matrix} repeats the check with reasoning off.
 \end{minipage}
 \end{table*}
+\cc{[STYLE] Add \% to each recall and false block estimate
+in Table 6. Keep intervals visually attached to their
+estimates and check the resulting width in the compiled
+two-column layout.}
 
 \begin{figure}[t]
 \centering
@@ -344,6 +360,10 @@ On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points
 GPT-4.1 met J1 and J2 on 192 unseen MasDrift tasks. It blocked 174 of 177 unauthorized calls (98.3\%, 95\% interval [95.3, 100]) and two of 613 authorized calls (0.3\% [0.0, 0.8]). The prespecified cascade test yielded 95.5\% recall [92.1, 98.5] and 0.3\% false blocks [0.0, 0.8]. GPT-4.1 reviewed 31\% of calls.
 
 On DeepSeek V4 Pro's Retail calls, GPT-4.1 blocked all five unauthorized calls and 14 of 295 authorized calls (4.7\%). On Sonnet 4.6 it blocked five of six and seven of 290, respectively. On V4 Pro's MasDrift calls it achieved 96.4\% recall with no false blocks.
+\cc{[STYLE] The paragraph reports three parallel transfer
+results but repeatedly uses ``it'' after changing the
+actor. Introduce the three evaluations and keep GPT-4.1
+explicit as the checker throughout.}
 
 \paragraph{What escapes detection?}
 Excluding ambiguous \emph{bare yes} replies raised Retail recall from 92.6\% to 94.1\%.

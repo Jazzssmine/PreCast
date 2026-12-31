@@ -5,6 +5,10 @@
 \label{app:sample}
 
 We kept all runs of each case together when splitting the data for checker development and testing. This prevents a case used to refine a prompt from reappearing in the test set under a different model or condition.
+\cc{[STYLE] Replace ``This prevents a case'' with
+``Splitting by case prevents an example used for prompt
+development from reappearing in the test set under
+another model or condition.''}
 
 \paragraph{Retail.}
 We reserved 50 of the 150 cases for development and 100 for testing. The protocol specified stratification by whether any standard team (A0) or placebo (AP) run of the case contained a violation.

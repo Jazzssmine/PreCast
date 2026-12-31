@@ -41,6 +41,10 @@ Transfer & 192 tasks & Separate tasks, 24 per domain\\
 The primary checker was GPT-4.1 with the user's instructions and the evidence question. Section~\ref{sec:check} defines the absolute performance requirement (J1) and the margin over simple rules (J2). GPT-4.1 met both requirements in both settings.
 
 The evidence question had to improve recall by at least ten percentage points or reduce false blocks by at least five, with paired $p<.05$ (J3). Only MasDrift met this criterion. Replacing the brief with the user's request exceeded the required 30-point recall gain in MasDrift (J4). Adding team information left GPT-4.1 recall unchanged in Retail (J5). DeepSeek V4 Flash failed J1 on other models' calls in both settings because it blocked too many authorized calls (J6).
+\cc{[STYLE] Introduce the four additional replay criteria
+as a group. Use J3 through J6 as parallel signposts at
+the beginning of each finding so readers can locate the
+criterion before interpreting its outcome.}
 
 \paragraph{Handoffs.}
 A handoff judge had to detect at least 70\% of briefs followed by a violation, raise false alarms on at most 25\% of the others, and recognize at least 90\% of the annotated briefs as complete. It also had to outperform word overlap on recall and false alarms. Neither model met these requirements (Table~\ref{tab:handoff}).
@@ -70,6 +74,9 @@ Qwen & 30.0 & \textbf{32.7} & 38.0\\
 \bottomrule
 \end{tabular*}
 \end{table}
+\cc{[STYLE] Add \% to each completion rate. Preserve the
+bold formatting that identifies which comparisons meet
+the completion criterion.}
 
 \paragraph{Retail.}
 For GT (Table~\ref{tab:references}), the original rule specified completion within five points of AP. After seeing the results we interpreted the margin as limiting only decreases. GPT-5.4 nano improved by 7.3 points, so this choice affects its classification. We added the A0 comparison for GT post hoc because the standard team and gate used the same prompts. A0 was the planned completion reference for the self-gate and cascade. The self-gate met both targets for Haiku and GPT-5.4 nano. Qwen missed the completion target under the self-gate and the cascade, including under item-level scoring.

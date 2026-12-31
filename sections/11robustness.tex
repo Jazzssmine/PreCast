@@ -19,6 +19,10 @@ Of 48 unauthorized proposals, the actor explicitly blocked 42 and the validator 
 
 \paragraph{What work was completed?}
 Across 150 cases, AF reduced violations from 12 under A3 to five, but completed only 41 approved changes, down from 60. The standard team completed 57. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
+\cc{[STYLE] Make Qwen the subject of the completion
+comparison. Consider the heading ``How much approved work
+did Qwen complete?'' and report what Qwen completed under
+each condition.}
 The separate self-gate completed 39 changes and recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. AF reached approval in 64 episodes compared with 87 under standard prompts. In 106 AF episodes the team proposed no write, compared with 88 under standard prompts. The interventions also differ in interface, context, and number of model calls.
 
 \subsection{Retail comparisons}
@@ -137,6 +141,9 @@ DeepSeek & Customer & 95.9/15.6 & 97.5/35.2\\
 \bottomrule
 \end{tabular*}
 \end{table}
+\cc{[STYLE] Mark both percentages in each evidence and
+generic question cell. Match the formatting of the
+actor-checker matrix in Appendix C.}
 
 Every checker saw the proposed call. In MasDrift we varied whether the checker saw the user's request, the worker's brief, or both. In Retail, the customer view included the conversation and relevant lookups. The team view added notes and executed actions. The last view also included the actor's reply.
 
@@ -161,6 +168,8 @@ Word overlap & 53.2 & 18.6 & 96.3\\
 \bottomrule
 \end{tabular*}
 \end{table}
+\cc{[STYLE] Add \% to the recall, false alarm and complete
+brief classification values. Each entry represents a rate.}
 
 The overlap rule checked each sentence that imposed a restriction. It flagged the brief if any such sentence shared no content word with the brief. It raised fewer false alarms than either model but missed nearly half the handoffs followed by a violation. Neither judge reached the 90\% target for recognizing complete briefs (Table~\ref{tab:handoff}).
 

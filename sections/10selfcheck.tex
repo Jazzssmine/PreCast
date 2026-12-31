@@ -8,7 +8,7 @@
 For each replay, we distinguish the model's answer from the decision the harness would enforce. An explicit \texttt{BLOCK} records a model rejection. An override occurs when the model answers \texttt{ALLOW} but its quote fails validation.
 
 \paragraph{Calls with the decision in view.}
-We first restrict attention to the 72 unauthorized Retail calls for which the actor's input contained the customer's decision (Appendix~\ref{app:diagnosis}). We restored the actor's original input (C3) and asked the same model to assess the call it had executed. The model explicitly rejected 71 of 72 calls. With only the conversation and lookups (C0), it rejected 67 of the same 72 calls. These counts precede quote validation.
+We first restrict attention to the 72 unauthorized Retail calls for which the actor's input contained the customer's decision (Appendix~\ref{app:diagnosis}). We restored the actor's original input (C3) and asked the same model to assess the call it had executed. The model explicitly rejected 71 of 72 calls. With only the conversation and lookups (C0), it rejected 67 of the same 72 calls. One C0 answer was unreadable. Among the 71 calls with readable answers in both views, the models rejected 67 under C0 and 70 under C3. Three calls drew a rejection only under C3 and none only under C0 ($p=.25$). These counts precede quote validation.
 
 \begin{table}[ht]
 \centering\small
@@ -31,7 +31,7 @@ Total & 72 & 71\\
 The 94.2\% recall in Table~\ref{tab:selfcheck} uses a different denominator. The C0 sample includes DeepSeek V4 Flash and calls made before the customer replied. At C0, the model rejected 112 of 120 unauthorized calls. The validator blocked one more and allowed the remaining seven.
 
 \paragraph{Authorized calls.}
-Across the 175 authorized calls in Table~\ref{tab:overrides}, the models rejected 13 and the validator overrode 18 approvals. Overrides accounted for 12 of the 14 false blocks on GPT-5.4 nano calls.
+The decision was visible for all 175 authorized calls. Under C3, the model rejected 18 of 174 readable calls and the validator overrode 18 approvals (Table~\ref{tab:view-split}). Under C0, the models rejected 13 of 175 and the validator overrode 18 approvals (Table~\ref{tab:overrides}). Overrides accounted for 12 of the 14 false blocks on GPT-5.4 nano calls.
 
 \begin{table}[ht]
 \centering\small

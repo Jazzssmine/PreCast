@@ -15,7 +15,7 @@ We audited 24 earlier Haiku and GPT-5.4 nano team violations post hoc. Two prece
 % Visibility counts from the Dec 23 paper update, also summarized in final checks A5.
 % Three-model replay manifest, before response filtering. No per-call join to the earlier 24 is assumed.
 \paragraph{Retail replay sample.}
-We separately audited 119 unauthorized test calls by Qwen, Haiku, and GPT-5.4 nano. The audit includes one call with an unreadable self-check. The customer's decision was visible in 72. Of the other 47 calls, 32 preceded the reply, 13 came from episodes with no reply, and two involved ambiguous replies. These are calls from A0 and AP, whereas Table~\ref{tab:retail-gap} counts episodes.
+We separately audited 119 unauthorized test calls by Qwen, Haiku, and GPT-5.4 nano. One call had an unreadable C0 answer. The customer's decision was visible in 72. Of the other 47 calls, 32 preceded the reply, 13 came from episodes with no reply, and two involved ambiguous replies. These are calls from A0 and AP, whereas Table~\ref{tab:retail-gap} counts episodes.
 
 \paragraph{Illustration.}
 In Figure~\ref{fig:example}, the customer's first request names both the address update and the keyboard exchange. Only the later reply tells the specialist which change to withhold. Seeing the request alone would therefore fail our visibility test.

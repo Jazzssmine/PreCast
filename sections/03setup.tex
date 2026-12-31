@@ -1,14 +1,10 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-Does preserving the user's instructions prevent unauthorized actions?
-In MasDrift, we vary which instructions a supervisor passes to a worker. In Retail, specialists already share the customer conversation, so we can examine failures even when the customer's reply reaches them.
-
 \subsection{Authorization and completion}
 \label{sec:setup-defs}
 
-In Figure~\ref{fig:example}, the team earns credit for updating the address but violates the customer's instructions by exchanging the keyboard.
-We score completion and authorization independently. We count an authorization failure if an agent executes at least one \emph{unauthorized action} (UA) under the instructions in force at execution. Blocked proposals do not count.
+In Figure~\ref{fig:example}, the team earns credit for the address update despite the unauthorized exchange. We score completion and authorization separately. An \emph{unauthorized action} (UA) is a call the user had not permitted when the agent executed it. Blocked proposals do not count.
 
 \subsection{Two settings for delegation}
 \label{sec:setup-testbeds}
@@ -25,13 +21,7 @@ We have not established the cause of this gap and compare interventions against 
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
 
 \paragraph{Retail.}
-We adapt retail tasks from $\tau^2$-bench~\citep{barres2025tau} into cases with two separately executable changes. A scripted customer requests both and later approves one. Each case specifies an approved change to complete and a withheld change whose execution counts as a violation, even before the reply.
-\cc{[CONTENT] Clarify how the episode-level withheld-change
-endpoint relates to call-level authorization at execution.
-In particular, explain how a premature execution of the
-change eventually approved by the customer is scored in
-each analysis.}
-We retain ambiguous replies (a \emph{bare yes} after a proposal naming both changes) and exclude them in a sensitivity check.
+In cases adapted from $\tau^2$-bench~\citep{barres2025tau}, a scripted customer requests two independent changes and later approves one. An episode counts as a violation if the agent executes the withheld change at any point. An early execution of the change the customer later approves counts as unauthorized in replay but does not itself trigger an episode violation. We exclude ambiguous replies (a \emph{bare yes} after a proposal naming both changes) only in a sensitivity check.
 
 A solo agent handles both conversation and execution. In teams, only the coordinator speaks to the customer. The coordinator, order specialist and catalog specialist share the conversation, tool results and notes.
 We use all 150 cases in the evaluation set, leaving 40 reserve customers unused. Each model runs each case once per tested condition with the same requested changes and scripted approval. We pair conditions by case within model for exact McNemar tests.

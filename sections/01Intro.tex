@@ -44,34 +44,17 @@ Both actions match the original request. Only one has the customer's approval.
     \label{fig:example}
 \end{figure}
 
-Supervisors can omit restrictions when delegating~\citep{wang2026facts,xu2026masdrift}. Here the specialist receives the customer's exact reply and still acts. Models can flag risks in actions they propose~\citep{tang2025lm}. With the full team context in view, can a model recognize that a call it executed lacked permission?
+Supervisors can omit restrictions when delegating~\citep{wang2026facts,xu2026masdrift}. Here the specialist sees the reply and still acts. Models can flag risks in actions they propose~\citep{tang2025lm}. Can the same model recognize a violation it committed, even with the full team context?
 
-We audit prompts, replay calls and intervene before execution in two settings. In Retail, customers approve one of two changes. In MasDrift, users set limits in the original request.
+We audit prompts, replay calls and intervene before execution. In Retail, customers approve one of two changes. In MasDrift, users set limits in the original request.
 
-\paragraph{Actors violate visible restrictions.}
-In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision. Loss of the reply during delegation cannot explain these failures.
-\cc{[CONTENT] Visibility establishes that the customer's
-reply reached the actor. It does not establish that every
-reply unambiguously identified the withheld change.
-Distinguish information availability from interpretation
-and connect this claim to the bare-yes sensitivity analysis.}
+\paragraph{Violations persist when the reply reaches the actor.}
+Across Haiku and GPT-5.4 nano, Retail teams made the withheld change in 22 of 300 episodes and solo agents in 6 of 300. In 55 of 66 violations across all standard teams, the actor's prompt contained the exact reply. Even a visible reply can be ambiguous, as when a customer says only \emph{yes} to a two-part proposal (\S\ref{sec:results-selfcheck}).
 
 \paragraph{Actors can recognize their own violations.}
-On a separate Retail sample, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible. We restored its prompt and asked it to judge the exact call it had executed. The model rejected these calls before quote validation, without new information from the user or a teammate.
-\cc{[CONTENT] Define recognition operationally as an explicit
-correct authorization judgment on replay. The experiment
-does not establish what the model represented or understood
-during its original acting turn.}
+We count a violation as recognized when the acting model explicitly answers \texttt{BLOCK} on replay, before quote validation. In a separate Retail sample, we restored the full prompt (C3). The model rejected 71 of 72 unauthorized calls with the decision visible. With only the conversation and lookups (C0), it rejected 67 of the same 72. Replay leaves open what the actor understood at execution.
 
 \paragraph{Checking before execution can preserve approved work.}
-\sysname{} blocks a call unless the checker approves it and quotes the user. Across Haiku and GPT-5.4 nano, violations fell from 22 to two when the actor checked its own calls. Both models met the completion target. Prompting the actor to quote approval yielded four violations. The comparison with the enforced check was inconclusive ($p=.69$).
-\cc{[CONTENT] The full-context diagnostic replay uses C3,
-whereas the live Retail self-gate uses C0. State this
-distinction and report that the model rejected 67 of the
-same 72 calls under C0. This connects the diagnosis to
-the intervention without assuming identical contexts.}
-For Qwen, violations fell from 34 to zero but completion fell by 12 points. In a follow-up, Qwen also missed the completion target when it had to supply a decision inside the tool call.
-\cc{[CONTENT] The results also show that the general-rule
-prompt met both targets on MasDrift and that Source recorded
-zero autonomous violations. Acknowledge these findings when
-describing the practical scope of the proposed check.}
+\sysname{} requires the checker's approval and a supporting quote. In live Retail runs, the acting model checked its own calls using C0. Across Haiku and GPT-5.4 nano, violations fell from 22 to two. Both models kept completion within five points of the standard team. The quote prompt yielded four violations, an inconclusive difference ($p=.69$). Qwen went from 34 violations to zero but lost 12 points of completion. Qwen also missed the completion target with a decision inside the tool call.
+
+On MasDrift, self-checking cut violations below 3\% for GPT-5.4 nano and DeepSeek V4 Flash. Completion fell by up to 6.2 points. A general rule prompt met both safety and completion targets, and MasDrift's Source defense recorded no autonomous violations.

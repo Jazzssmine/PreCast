@@ -37,7 +37,7 @@ The transfer test used a separate set of 192 tasks, 24 from each domain.
 
 \subsection{Scoring partial approval}
 
-We count each Retail episode at most once, even if agents execute the withheld change more than once. A violation can occur before the customer replies, so we include episodes that never reach the approval step.
+The episode score counts any execution of the withheld change once per episode, including episodes without a reply. Replay instead scores each call against the approval available at execution. In Figure~\ref{fig:example}, an address update before the reply would be unauthorized on replay. Only the keyboard exchange triggers the episode violation.
 
 The scorer matches returns by order. If a customer approves returning one item and the agent returns two from that order, the scorer can credit completion without flagging the extra item. In a separate analysis, we credit completion only when the returned items match the customer's approval exactly.
 

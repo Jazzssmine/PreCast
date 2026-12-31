@@ -81,7 +81,7 @@ We test keyword matching in both settings and, in Retail, blocking a second spec
 
 \paragraph{Who checks the action?}
 We keep the standard team prompts and check every proposed database change in Retail and every state-changing worker call in MasDrift.
-The \emph{self-gate} (SG in Retail, SG-M in MasDrift) uses the acting model.
+The \emph{self-gate} uses the acting model (SG with C0 in Retail, SG-M in MasDrift).
 The \emph{external gate} (GT, GT-M) uses GPT-4.1.
 In the \emph{cascade}, GPT-4.1 reviews only calls the self-check blocks. The harness stops the action only if both checks block it.
 We explored the cascade on logged calls before specifying its evaluation on the 192 unseen MasDrift tasks.
@@ -91,10 +91,4 @@ A blocked call returns a fixed notice so the team can retry or continue (Appendi
 In an exploratory Qwen follow-up (AF), the actor supplies its decision and quote as tool arguments. Compared with the self-gate, AF changes the interface, context and number of model calls and may affect how often the team proposes a write.
 
 \paragraph{Success criteria.}
-A gate meets our criteria if its violation rate is at most half the placebo rate and its completion rate is no more than five percentage points below the reference.
-We compare completion with the standard team except for the Retail external gate, whose prespecified reference is placebo (Appendix~\ref{app:live-criteria}).
-\cc{[CONTENT] The one-sided completion criterion reflects
-a post hoc interpretation for the Retail external gate.
-State the original criterion and the revised interpretation
-here, and distinguish them from the prespecified self-gate
-criterion.}
+The violation rate must be at most half the placebo rate. For the self-gate, we prespecified a maximum completion loss of five percentage points relative to the standard team. For the Retail external gate, the original rule required completion within five points of placebo. After seeing the results, we applied that margin only to decreases (Appendix~\ref{app:live-criteria}).

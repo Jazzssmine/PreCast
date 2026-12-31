@@ -3,7 +3,7 @@
 
 \subsection{Units and statistical tests}
 
-Table~\ref{tab:samples} lists the analysis samples. We paired Retail conditions by case within model. The prespecified secondary team versus solo test used an unadjusted $p$-value. For the three primary comparisons in Table~\ref{tab:contrasts}, we pooled Haiku and GPT-5.4 nano and applied Holm's correction to the two-sided exact McNemar tests. Per-model comparisons were secondary.
+Table~\ref{tab:samples} lists the analysis samples. We paired Retail conditions by case within model. The prespecified secondary team versus solo test used an unadjusted $p$-value. We pooled Haiku and GPT-5.4 nano and applied Holm's correction to the three primary prompt comparisons (first three rows of Table~\ref{tab:contrasts}). In the separate self-gate study, the primary comparison was SG against placebo (AP). Comparisons with standard prompts (A0), the quote prompt (A3) and the external gate (GT) were secondary. We used two-sided exact McNemar tests. Per-model comparisons were secondary.
 
 Replay pairs decisions on the same call. We computed 95\% percentile intervals from 2,000 bootstrap samples of Retail cases or MasDrift tasks and weighted false block rates for subsampling.
 
@@ -38,7 +38,7 @@ Transfer & 192 tasks & Separate tasks, 24 per domain\\
 \subsection{Prespecified replay criteria}
 
 \paragraph{Action checks.}
-The primary checker was GPT-4.1 with the user's instructions and the evidence question. Section~\ref{sec:check} defines the absolute performance requirement (J1) and the margin over simple rules (J2). GPT-4.1 met both requirements in both settings.
+The primary checker was GPT-4.1 with the user's instructions and the evidence question. Section~\ref{sec:check} defines the absolute performance requirement (J1) and the margin over simple rules (J2). GPT-4.1 met both requirements in both settings. J2 excludes rules whose false block rate exceeds the checker's by more than two points. In MasDrift the position rule does not apply, and the keyword rule exceeded this limit on both the original and unseen tasks (77.3\% and 79.6\% false blocks, respectively). J2 therefore provides no direct comparison of recall at comparable false block rates on either MasDrift sample.
 
 Four further criteria tested the question, the checker's inputs and the choice of checker.
 
@@ -66,7 +66,7 @@ We evaluated both criteria in \S\ref{sec:check} separately for each model.
 
 \begin{table}[ht]
 \centering\small
-\caption{Retail external gate (GT). All models met the violation target. Bold marks the references for which GT also met the completion target. All entries are completion rates (\%).}
+\caption{Retail external gate (GT). All models met the violation target. Bold marks references for which GT met the post hoc one-sided completion target. All entries are completion rates (\%).}
 \label{tab:references}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule

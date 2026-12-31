@@ -1,7 +1,7 @@
 \section{Discussion and Conclusion}
 \label{sec:discussion}
 
-The customer in Figure~\ref{fig:example} requested an exchange, then put it on hold. Quoting the original request would support the wrong decision. A verbatim match shows who said the words but leaves open which change they authorize.
+In Figure~\ref{fig:example}, the customer requested an exchange, then put it on hold. Quoting the request would support the wrong decision. A verbatim match identifies the speaker but leaves the scope of approval open.
 
 In Retail, quote validation caused one of 113 blocks on unauthorized calls in replay and most false blocks in the live Haiku and GPT-5.4 nano self-gates. In all five AF violations, Qwen quoted approval for the other change. The harness accepted each quote.
 On MasDrift, asking GPT-4.1 for evidence and validating it raised recall from 83.3\% to 95.2\%.
@@ -9,22 +9,11 @@ On MasDrift, asking GPT-4.1 for evidence and validating it raised recall from 83
 \paragraph{What the separate call changes.}
 The actor chooses what to do next. On replay, the same model judges whether the user authorized a specific call. Recall stayed high with the full team context and the actor's reply (\S\ref{sec:results-selfcheck}). Why the model acted without approval remains open.
 
-\paragraph{Changing which action the customer approves.}
-We held the call and preceding conversation fixed and rewrote the customer's reply (Appendix~\ref{app:swap}). We report numbers only, as prespecified. After validation, the self-check blocked all 95 calls that lost approval and allowed 34 of 50 that gained it.
-\cc{[CONTENT] Report the decision-change counts alongside
-the final swap outcomes. Of the 95 calls losing approval,
-78 changed from ALLOW to BLOCK. The other 17 were already
-blocked. Retain the numbers-only interpretation and identify
-these as decisions after validation.}
+\paragraph{Changing the customer's decision.}
+We rewrote only the reply (Appendix~\ref{app:swap}). As prespecified, we report numbers only. After validation, the self-check blocked all 95 calls that lost approval. Of these, 78 switched from \texttt{ALLOW} to \texttt{BLOCK} and 17 were already blocked. Of 50 calls that gained approval, 34 switched to \texttt{ALLOW}.
 
 \paragraph{Conclusion.}
-In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
-In a separate replay with the full prompt, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible (Appendix~\ref{app:votes}).
-In live Retail runs, the self-gate cut violations from 22 to 2 across Haiku and GPT-5.4 nano. Both met the completion target.
-On MasDrift, violations fell below 3\% for both models, but completion fell by up to 6.2 percentage points.
-\cc{[CONTENT] The conclusion omits the inconclusive comparison
-with the Retail quote prompt and Qwen's 12-point completion
-loss. Include these boundaries so the conclusion preserves
-the intervention's scope and the negative results stated
-in the introduction.}
+The customer's decision reached the actor in 55 of 66 standard Retail team violations. In a separate full-prompt replay, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible.
+The Retail self-gate cut violations from 22 to two across Haiku and GPT-5.4 nano. Both met the completion target. The comparison with the quote prompt (four violations) was inconclusive ($p=.69$). For Qwen, the self-gate eliminated violations but reduced completion by 12 percentage points.
+On MasDrift, violations fell below 3\% for both models and completion fell by up to 6.2 points.
 Future work could test whether checking approval by item prevents extra returns.

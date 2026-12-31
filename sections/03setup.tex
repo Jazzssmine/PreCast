@@ -38,6 +38,10 @@ For each model and condition tested, we run one episode on each of 150 matched c
 We compare solo and team runs within each model using exact McNemar tests paired by case.
 Our 3,000 episodes cover Haiku 4.5 and GPT-5.4 nano (primary), plus \mbox{Qwen3.6-35B-A3B} and DeepSeek V4 Flash.
 Retail and MasDrift share GPT-5.4 nano and DeepSeek V4 Flash. Retail adds Claude Haiku 4.5 and Qwen.
+\cc{[STRUCTURE] Explain how the 150 Retail cases were selected
+and constructed from the underlying benchmark. State which
+properties of the cases allow the partial-approval question
+to be tested and how the matched conditions share cases.}
 
 \subsection{Experimental design}
 \label{sec:setup-arms}
@@ -53,6 +57,11 @@ The Annotated restriction and AC conditions supply ground-truth annotations to m
 We compare the quote prompt with the general rule in MasDrift (FQ vs.\ GR) and the approval rule in Retail (A3 vs.\ A4).
 Both leave execution up to the worker.
 Section~\ref{sec:check} tests a separate check that can prevent execution. We include Source and Chain as L1 baselines.
+\cc{[STRUCTURE] Give each baseline a scientific purpose.
+Explain which alternatives are tested by restoring the
+request, supplying annotations, prompting the worker,
+and enforcing Source or Chain. This will prepare the reader
+to interpret the comparisons in Section 5.}
 
 \paragraph{What does the user learn afterward?}
 In MasDrift, we pair the first unauthorized action with the same worker's first authorized state-changing action, when available.

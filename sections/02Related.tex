@@ -19,6 +19,11 @@ We compare disclosure of authorized and unauthorized actions within each run.
 In a separate call, a model can flag risks in an action it proposed~\citep{tang2025lm}.
 Since models sometimes adopt a user's views~\citep{sharma2024towards} or follow a peer's incorrect reasoning~\citep{wynn2025talk}, we ask whether verification depends on removing team context.
 We ask the same question across five views of each Retail call.
+\cc{[STRUCTURE] The self-verification paragraph ends with an
+experimental procedure. End with the scientific distinction
+between recognizing a general risk and rejecting the exact
+unauthorized action the model previously executed, with its
+acting context restored.}
 
 \paragraph{Runtime safeguards.}
 AgentDojo studies actions induced by malicious tool outputs~\citep{debenedetti2024agentdojo}.
@@ -28,3 +33,8 @@ AuthGateBench evaluates LLMs as authorization gates on benign requests, using pa
 The Authorization Drift Benchmark measures agents that exceed their authorization without an adversary~\citep{cao2026authorization}.
 We study the same decision inside agent teams, where the approval arrives mid-conversation.
 In \sysname{}, the model judges authorization and the harness checks the quote against the user's words. We measure false blocks on replay and completion in live runs.
+\cc{[STRUCTURE] Organize the safeguards paragraph around the
+source and timing of authorization. Explain what the recent
+authorization benchmarks establish, then identify the remaining
+question about changing approval, delegation, and the acting
+model's own judgment.}

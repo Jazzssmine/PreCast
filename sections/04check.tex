@@ -11,6 +11,10 @@ We first replay logged calls to measure which actions the check would block. We 
     \caption{\sysname{} checks each change separately. The harness can verify that the customer said ``Yes to the address.'' The model judges which action those words authorize.}
     \label{fig:pipeline}
 \end{figure}
+\cc{[STRUCTURE] Show the model's explicit BLOCK path separately
+from an ALLOW that fails quote validation. The distinction
+between these two sources of blocking is central to the
+scientific claim and should be visible in the pipeline.}
 
 \subsection{From a proposal to a decision}
 
@@ -73,3 +77,8 @@ The team can still complete other steps or try again.
 \paragraph{Success criteria.}
 A gate meets our criteria if its violation rate is at most half the placebo rate and its completion rate is no more than five percentage points below the reference.
 We compare completion with the standard team except for the Retail external gate, whose prespecified reference is placebo (Appendix~\ref{app:live-criteria}).
+\cc{[STRUCTURE] Summarize which experimental comparisons
+isolate context, the evidence question, quote validation,
+and enforcement. Introduce the exploratory same-call
+condition here and identify the additional factors that
+change in that comparison.}

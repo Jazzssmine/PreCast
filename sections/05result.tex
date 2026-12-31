@@ -1,5 +1,10 @@
 \section{Results}
 \label{sec:results}
+\cc{[STRUCTURE] Add a short opening paragraph connecting the
+four results questions. Establish the progression from
+whether the decision was available, to whether the actor
+could recognize the violation, to live prevention and
+generalization.}
 
 \subsection{When Do Teams Exceed Their Authority?}
 \label{sec:results-gap}
@@ -103,6 +108,10 @@ GPT-5.4 nano & 275 & 94.0\% & 17.1\% \\
 \bottomrule
 \end{tabular*}
 \end{table}
+\cc{[STRUCTURE] Give the caption the main finding.
+Self-checks recover most unauthorized calls in both settings,
+while false blocks exceed the prespecified limit. Identify
+these as decisions after validation.}
 
 % The retail self-check denominator is 61 + 25 + 32 + 2 unauthorized calls.
 % Context rates use the 290 complete cases in stage three, Part 4b.
@@ -111,6 +120,11 @@ We varied only the context for the 290 of 294 Retail calls readable in every vie
 Recall ranged from 93.1\% to 95.7\%, including the full prompt (C3) and the prompt plus the model's reply (C4).
 At C3, the model itself rejected 71 of 72 unauthorized calls with the decision visible (Appendix~\ref{app:votes}).
 On all readable calls with the full prompt, the model itself answered \texttt{BLOCK} on 113 of 119 unauthorized calls and 18 of 174 authorized calls (95.0\% vs.\ 10.3\%, Table~\ref{tab:view-split}).
+\cc{[STRUCTURE] Open Section 5.2 with the 71 of 72 explicit
+rejections before validation. Then report the broader
+self-check rates and context comparison. Distinguish the
+visible-decision subset, the 290 common calls, and each
+view's readable sample as they enter the argument.}
 
 \paragraph{Does recall depend on reasoning mode?}
 We repeated the MasDrift self-check with reasoning disabled for DeepSeek V4 Flash. Recall remained high (99.1\% vs.\ 97.7\% with reasoning enabled), and the false block rate fell from 8.3\% to 6.1\%.
@@ -193,6 +207,11 @@ Cascade & \textendash & \textendash & \textendash & \textendash & 0 & 26.7\% \\
 \bottomrule
 \end{tabular*}
 \end{table*}
+\cc{[STRUCTURE] Include the Qwen same-call condition in this
+table so readers can compare its five violations and 41 of
+150 completions with the quote prompt and separate gate.
+Identify the follow-up explicitly and distinguish the
+proposed interventions from the baselines.}
 
 \paragraph{When does a gate improve on prompting?}
 Across Haiku and GPT-5.4 nano, Retail violations fell from 22 per 300 episodes to four with the quote prompt and eight with the approval rule (Holm-adjusted $p=.0008$ and $.019$, respectively).
@@ -220,6 +239,10 @@ Qwen itself blocked 42 of 48 unauthorized proposals but completed only 41 approv
 
 \paragraph{A second opinion on blocks.}
 Qwen's cascade missed the completion target (Appendix~\ref{app:deviations}).
+\cc{[STRUCTURE] Close the live results by synthesizing the
+safety and completion findings across models. Explain why
+the remaining false blocks motivate testing other checkers
+and cascades in the next subsection.}
 
 \subsection{Which Checks Catch Unauthorized Calls?}
 \label{sec:results-generality}
@@ -298,6 +321,11 @@ DeepSeek's MasDrift row covers GPT-5.4 nano's 275 calls with reasoning on. Table
 \caption{Offline checks with quote validation (circles) and GPT-4.1 with a generic prompt (squares). Shading marks the J1 targets for point estimates.}
 \label{fig:operating-points}
 \end{figure}
+\cc{[STRUCTURE] State the operating-point insight in the
+caption. Self-checks have high recall and excessive false
+blocks, while a second checker reduces false blocks.
+Clarify that the shaded region represents point-estimate
+targets and direct readers to Table 6 for uncertainty.}
 
 GPT-4.1 met J1 and J2 on each test set (Table~\ref{tab:checkers}).
 Simple rules missed over 40\% of unauthorized calls. DeepSeek V4 Flash achieved over 94\% recall on other models' calls but exceeded the 5\% false block limit.
@@ -320,3 +348,9 @@ On DeepSeek V4 Pro's Retail calls, GPT-4.1 blocked all five unauthorized calls a
 \paragraph{What escapes detection?}
 Excluding ambiguous \emph{bare yes} replies raised Retail recall from 92.6\% to 94.1\%.
 The Retail scorer checks approval by order. Even with live checking, agents returned extra items from the same order without triggering a violation.
+\cc{[STRUCTURE] Reorganize Section 5.4 around alternative
+checkers and transfer. Move the evidence-question comparison
+beside the context ablations and the handoff false alarms
+beside the delegation diagnosis. End the Results section
+with a synthesis connecting transfer to the remaining
+authorization errors.}

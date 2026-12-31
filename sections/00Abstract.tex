@@ -1,5 +1,9 @@
 \begin{abstract}
 After delegating a task, a user may approve one change and withhold another.
+\cc{[STRUCTURE] Establish why partial approval is difficult.
+Both actions can satisfy the original request while only one
+has current authorization. A completion score can therefore
+conceal a violation.}
 In a retail customer-service setting, teams using Claude Haiku 4.5 or GPT-5.4 nano~\citep{openai2026gpt54nano} executed the withheld change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
 In 55 of 66 violations across all standard teams, the acting agent's prompt contained the customer's exact decision.
 In a separate replay with the original prompt, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible.

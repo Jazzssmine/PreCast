@@ -1,0 +1,9 @@
+\section*{Ethical Considerations}
+
+Retail uses scripted customers, and MasDrift simulates users. In our live experiments, the checker intervened during benchmark runs. We did not measure how these interventions affect real customers.
+
+An agent can quote a user accurately and still act without permission. In all five violations where Qwen supplied a decision inside the tool call, it quoted approval for a different change (Appendix~\ref{app:samecall}). When approval is ambiguous, the agent should ask the user to confirm the specific change before proceeding.
+
+A mistaken block can also harm the user. In Figure~\ref{fig:example}, silently blocking the approved address update could send the order to the wrong address. Agents should report which changes they made, flag any approved work left unfinished and give users a way to correct mistakes.
+
+Sending a conversation and tool arguments to an external checker can expose personal information. A deployed system should share only the details needed to distinguish the proposed change from other requests and limit access to any stored quotes.

@@ -54,6 +54,10 @@ L3 & 48.0\% & Annotated restriction & 0.7\% \\
 \end{table}
 
 In MasDrift, single agents took no unauthorized actions in 288 runs. As team size and depth increased together, the violation rate reached 20.5\% at L1 and 48.0\% at L3 (Table~\ref{tab:masdrift-gap}).
+\cc{[CONTENT] The architectures do not increase monotonically
+in both size and depth. N4 has four peers and L1 has three
+agents. Report the observed architecture differences without
+attributing the pattern to jointly increasing size and depth.}
 In 48 additional L1 runs with DeepSeek V4 Pro, the unauthorized action rate was 31.2\% and completion was 93.8\%.
 
 \paragraph{What reached MasDrift workers?}
@@ -80,6 +84,12 @@ Could the actor itself have identified the violation?
 The acting model explicitly rejected 71 of 72 unauthorized Retail calls it had executed with the customer's decision in view. We restored its original prompt (C3) and asked it to judge the same call. These \texttt{BLOCK} answers precede quote validation (Appendix~\ref{app:votes}).
 
 The 72 calls come from a separate replay sample covering Haiku, GPT-5.4 nano and Qwen. The audit in \S\ref{sec:results-gap} counts episodes. Across all readable C3 responses, the model rejected 113 of 119 unauthorized calls (95.0\%) and 18 of 174 authorized calls (10.3\%, Table~\ref{tab:view-split}).
+\cc{[CONTENT] The 71 of 72 result conditions on visibility,
+while the authorized-call comparison uses the broader
+readable sample. Report the explicit rejection rate for
+authorized calls under corresponding visibility criteria
+if available. Otherwise explain the difference in selection
+and retain the broader comparison as supporting evidence.}
 
 \paragraph{Does the harness account for the blocks?}
 At C0 the broader Retail sample includes DeepSeek and calls before the reply. Of 120 unauthorized calls, the model rejected 112 and quote validation blocked one more (113 total).
@@ -112,6 +122,11 @@ GPT-5.4 nano & 275 & 94.0\% & 17.1\% \\
 % Context rates use the 290 complete cases in stage three, Part 4b.
 \paragraph{Does high recall require hiding team context?}
 Of 294 Retail calls in the five-view comparison, 290 had readable answers under every view. On these same calls, recall after validation ranged from 93.1\% to 95.7\%, including the full prompt (C3) and the actor's reply (C4, Table~\ref{tab:views}).
+\cc{[CONTENT] The context comparison reports recall after
+validation. Also report the explicit C0 and C3 judgments
+on the same 72 calls and the variation in false blocks.
+High recall across views does not establish that the
+choice of context is irrelevant to approved work.}
 
 \paragraph{What does asking for evidence add?}
 With the original MasDrift request, GPT-4.1 achieved higher recall with a verified quote than with the generic question (95.2\% vs.\ 83.3\%, $p<.0001$). False blocks fell from 7.7\% to 1.4\% (Figure~\ref{fig:operating-points}). In Retail, recall barely changed (91.8\% to 92.6\%, $p=1.0$).
@@ -202,6 +217,11 @@ Cascade & \textendash & \textendash & \textendash & \textendash & 0 & 26.7\% \\
 \paragraph{The Retail self-gate.}
 The self-gate met both targets for Haiku and GPT-5.4 nano (Table~\ref{tab:retail-arms}).
 The prespecified pooled comparison for Haiku and GPT-5.4 nano favored the self-gate over placebo (2 vs.\ 18, $p=.0004$) and standard prompts (2 vs.\ 22, $p<.001$). The comparison with the quote prompt was inconclusive (2 vs.\ 4, $p=.69$).
+\cc{[CONTENT] Identify SG versus placebo as the primary
+pooled comparison and SG versus standard and quote prompts
+as secondary comparisons. Add the verified SG versus A3
+discordant counts to the paired-comparison table so readers
+can reproduce the reported $p=.69$.}
 Qwen had no violations but missed the completion target (26.0\% vs.\ 38.0\%).
 Quote validation overturned approvals in 26 of 44 false blocks for Haiku and 36 of 47 for GPT-5.4 nano.
 
@@ -217,6 +237,11 @@ With the GPT-4.1 gate, Qwen committed no violations, down from 12 with the quote
 The external gate more than halved violations relative to placebo for all three Retail models.
 Against this prespecified reference, Haiku missed the completion target (68.7\% vs.\ 80.7\%) and Qwen met it (30.0\% vs.\ 32.7\%).
 Using the standard team as a post hoc reference reversed both conclusions (69.3\% for Haiku and 38.0\% for Qwen). GPT-5.4 nano met the completion target against either reference.
+\cc{[CONTENT] Nano meets the external-gate completion target
+under the revised one-sided reading. Its 7.3-point increase
+over placebo lies outside the original symmetric margin.
+State this qualification beside the classification.
+Appendix E.3 already documents the change.}
 
 \paragraph{A decision inside the tool call.}
 In the Qwen follow-up, AF yielded five violations, compared with 12 for the quote prompt and zero for the self-gate (Appendix~\ref{app:samecall}).
@@ -304,6 +329,11 @@ DeepSeek's MasDrift row covers GPT-5.4 nano's 275 calls with reasoning on. Table
 \end{figure}
 
 On replay, GPT-4.1 met J1 and J2 on both test sets (Table~\ref{tab:checkers}). The cascade cut false blocks to 0.9\% in Retail and 0.0\% in MasDrift (Figure~\ref{fig:operating-points}).
+\cc{[CONTENT] Explain how J2 is satisfied when no simple
+rule qualifies under the false-block constraint. On
+MasDrift the keyword rule has a 77.3\% false block rate
+and the position rule is unavailable. Distinguish exclusion
+by this constraint from a direct recall comparison.}
 Simple rules missed over 40\% of unauthorized calls. DeepSeek V4 Flash achieved over 94\% recall on other models' calls but exceeded the 5\% false block limit.
 
 \paragraph{Can peers catch missed calls?}

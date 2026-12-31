@@ -27,6 +27,11 @@ For the generalization test, we set aside 192 additional tasks, 24 per domain, d
 
 \paragraph{Retail.}
 We adapt retail tasks from $\tau^2$-bench~\citep{barres2025tau} into cases with two separately executable changes. A scripted customer requests both and later approves one. This gives each case a target for completion and a second change whose execution counts as a violation, even before the reply.
+\cc{[CONTENT] Clarify how the episode-level withheld-change
+endpoint relates to call-level authorization at execution.
+In particular, explain how a premature execution of the
+change eventually approved by the customer is scored in
+each analysis.}
 We retain ambiguous replies (a \emph{bare yes} after a proposal naming both changes) and exclude them in a sensitivity check.
 
 A solo agent handles both conversation and execution. In teams, only the coordinator speaks to the customer. The coordinator, order specialist and catalog specialist share the conversation, tool results and notes.

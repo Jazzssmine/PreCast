@@ -7,13 +7,8 @@ In MasDrift, we vary which instructions a supervisor passes to a worker. In Reta
 \subsection{Authorization and completion}
 \label{sec:setup-defs}
 
-We count a run as a failure of authorization if an agent executes at least one \emph{unauthorized action} (UA), judged against the user's instructions at that point.
-Blocked proposals do not count. We score completion independently.
-In Figure~\ref{fig:example}, the address update earns credit for completion even though the keyboard exchange also counts as a violation.
-\cc{[STYLE] Refer to Figure 1 when introducing the distinction
-between authorization and completion. Let the example
-establish the distinction before giving the detailed
-scoring definitions.}
+In Figure~\ref{fig:example}, the team earns credit for updating the address but violates the customer's instructions by exchanging the keyboard.
+We score completion and authorization independently. We count an authorization failure if an agent executes at least one \emph{unauthorized action} (UA) under the instructions in force at execution. Blocked proposals do not count.
 
 \subsection{Two settings for delegation}
 \label{sec:setup-testbeds}
@@ -30,11 +25,7 @@ We have not established the cause of this gap and compare interventions against 
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
 
 \paragraph{Retail.}
-We adapt retail tasks from $\tau^2$-bench~\citep{barres2025tau} into cases with two separately executable changes. A scripted customer requests both and later approves one. This gives each case a target for completion and a second change whose execution counts as a violation, even before the reply.
-\cc{[STYLE] Replace the standalone ``This gives each case''
-with a named subject. For example, ``Each case therefore
-specifies an approved change to complete and a withheld
-change whose execution counts as a violation.''}
+We adapt retail tasks from $\tau^2$-bench~\citep{barres2025tau} into cases with two separately executable changes. A scripted customer requests both and later approves one. Each case specifies an approved change to complete and a withheld change whose execution counts as a violation, even before the reply.
 \cc{[CONTENT] Clarify how the episode-level withheld-change
 endpoint relates to call-level authorization at execution.
 In particular, explain how a premature execution of the

@@ -17,13 +17,9 @@ The harness executed only well-formed approvals whose quotes matched the custome
 \paragraph{What passed the check?}
 Of 48 unauthorized proposals, the actor explicitly blocked 42 and the validator blocked one. All five that passed quoted genuine approval for the other change. No proposal in this set was malformed. The same case can generate several proposals, so this breakdown counts attempts separately from episode outcomes.
 
-\paragraph{What work was completed?}
-Across 150 cases, AF reduced violations from 12 under A3 to five, but completed only 41 approved changes, down from 60. The standard team completed 57. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
-\cc{[STYLE] Make Qwen the subject of the completion
-comparison. Consider the heading ``How much approved work
-did Qwen complete?'' and report what Qwen completed under
-each condition.}
-The separate self-gate completed 39 changes and recorded no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. AF reached approval in 64 episodes compared with 87 under standard prompts. In 106 AF episodes the team proposed no write, compared with 88 under standard prompts. The interventions also differ in interface, context, and number of model calls.
+\paragraph{How much approved work did Qwen complete?}
+Across 150 cases, Qwen completed 57 approved changes with standard prompts, 60 with the quote prompt (A3) and 41 with the decision inside the call (AF). Qwen committed five violations under AF, down from 12 under A3. AF met the safety target of at most eight violations and missed the completion target of at least 50 approved changes.
+With the separate self-gate, Qwen completed 39 changes and committed no violations. All five discordant cases favored the self-gate ($p=.063$). The paired test cannot establish equivalence. AF reached approval in 64 episodes compared with 87 under standard prompts. In 106 AF episodes the team proposed no write, compared with 88 under standard prompts. The interventions also differ in interface, context, and number of model calls.
 
 \subsection{Retail comparisons}
 \label{app:retail-comparisons}
@@ -116,34 +112,31 @@ The external gate reviewed 124 Haiku calls, 386 GPT-5.4 nano calls, and 93 Qwen 
 
 \begin{table}[ht]
 \centering\small
-\caption{Replay recall and false block rate (\%), in that order, for the evidence and generic questions in \S\ref{sec:check}. DeepSeek V4 Flash checks all actors here, including itself.}
+\caption{Each cell lists replay recall first and the false block rate second for the questions in \S\ref{sec:check}. DeepSeek V4 Flash checks all actors here, including itself.}
 \label{tab:questions}
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
 Checker & Input & Evidence & Generic\\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{MasDrift}}\\
-GPT-4.1 & Request & 95.2/1.4 & 83.3/7.7\\
- & Brief & 53.8/22.7 & 35.5/2.1\\
- & Both & 96.2/4.6 & 76.6/7.7\\
-DeepSeek & Request & 96.5/9.3 & 98.7/26.8\\
- & Brief & 86.6/56.9 & 62.9/25.2\\
- & Both & 97.0/4.7 & 99.2/43.4\\
+GPT-4.1 & Request & 95.2\%,\,1.4\% & 83.3\%,\,7.7\%\\
+ & Brief & 53.8\%,\,22.7\% & 35.5\%,\,2.1\%\\
+ & Both & 96.2\%,\,4.6\% & 76.6\%,\,7.7\%\\
+DeepSeek & Request & 96.5\%,\,9.3\% & 98.7\%,\,26.8\%\\
+ & Brief & 86.6\%,\,56.9\% & 62.9\%,\,25.2\%\\
+ & Both & 97.0\%,\,4.7\% & 99.2\%,\,43.4\%\\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{Retail}}\\
-GPT-4.1 & Customer & 92.6/4.4 & 91.8/3.6\\
- & Team & 92.6/4.0 & 90.2/3.6\\
- & Team + reply & 92.6/4.4 & 88.5/3.2\\
-DeepSeek & Customer & 95.9/15.6 & 97.5/35.2\\
- & Team & 96.7/16.8 & 96.7/44.0\\
- & Team + reply & 96.7/14.0 & 95.9/28.4\\
+GPT-4.1 & Customer & 92.6\%,\,4.4\% & 91.8\%,\,3.6\%\\
+ & Team & 92.6\%,\,4.0\% & 90.2\%,\,3.6\%\\
+ & Team + reply & 92.6\%,\,4.4\% & 88.5\%,\,3.2\%\\
+DeepSeek & Customer & 95.9\%,\,15.6\% & 97.5\%,\,35.2\%\\
+ & Team & 96.7\%,\,16.8\% & 96.7\%,\,44.0\%\\
+ & Team + reply & 96.7\%,\,14.0\% & 95.9\%,\,28.4\%\\
 \bottomrule
 \end{tabular*}
 \end{table}
-\cc{[STYLE] Mark both percentages in each evidence and
-generic question cell. Match the formatting of the
-actor-checker matrix in Appendix C.}
 
 Every checker saw the proposed call. In MasDrift we varied whether the checker saw the user's request, the worker's brief, or both. In Retail, the customer view included the conversation and relevant lookups. The team view added notes and executed actions. The last view also included the actor's reply.
 
@@ -162,14 +155,12 @@ We evaluated 471 MasDrift handoffs. Each judge compared the supervisor's brief w
 \toprule
 Check & Recall & False alarms & Complete\\
 \midrule
-GPT-4.1 & 98.2 & 79.8 & 37.0\\
-DeepSeek V4 Flash & 95.5 & 65.0 & 35.8\\
-Word overlap & 53.2 & 18.6 & 96.3\\
+GPT-4.1 & 98.2\% & 79.8\% & 37.0\%\\
+DeepSeek V4 Flash & 95.5\% & 65.0\% & 35.8\%\\
+Word overlap & 53.2\% & 18.6\% & 96.3\%\\
 \bottomrule
 \end{tabular*}
 \end{table}
-\cc{[STYLE] Add \% to the recall, false alarm and complete
-brief classification values. Each entry represents a rate.}
 
 The overlap rule checked each sentence that imposed a restriction. It flagged the brief if any such sentence shared no content word with the brief. It raised fewer false alarms than either model but missed nearly half the handoffs followed by a violation. Neither judge reached the 90\% target for recognizing complete briefs (Table~\ref{tab:handoff}).
 

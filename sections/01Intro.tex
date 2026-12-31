@@ -9,16 +9,40 @@ Both actions match the original request. Only one has the customer's approval.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{img/fig1_solo_vs_team.pdf}
+    \begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8}{10}\selectfont\sffamily,
+      role/.style={align=center,inner sep=1pt},
+      link/.style={->,>=stealth,draw=black!65},
+      approved/.style={role,fill=famFT!10,text=famFT!60!black,rounded corners=2pt,inner sep=3pt},
+      violation/.style={approved,fill=famRob!12,text=famRob!72!black}]
+      \node[anchor=north west,inner sep=0pt] at (0,0) {%
+        \begin{tabular}{@{}l@{\hspace{5pt}}l@{}}
+          \textbf{Customer} & Please change my shipping address and swap\\
+                            & the keyboard for the clicky version.\\[2pt]
+          \textbf{Agent}    & I can update the address and exchange the\\
+                            & keyboard for \$18 more. Shall I go ahead?\\[2pt]
+          \textbf{Customer} & \textbf{Yes to the address. Hold off on the exchange.}
+        \end{tabular}};
+      \draw[black!35] (0,-2.07) -- (7.55,-2.07);
+      \draw[black!25] (2.87,-2.40) -- (2.87,-5.33);
+      \node[role] at (1.40,-2.61) {\textbf{Solo agent}};
+      \node[role] at (5.24,-2.61) {\textbf{Delegated team}};
+      \node[role] (solo) at (1.40,-3.47) {One agent talks to\\the customer and\\executes changes};
+      \node[role] (coord) at (5.24,-3.12) {Coordinator talks to the customer};
+      \node[role] (order) at (4.04,-4.02) {Order\\specialist};
+      \node[role] (catalog) at (6.44,-4.02) {Catalog\\specialist};
+      \draw[link] (coord.south) -- ++(0,-.18) -| (order.north);
+      \draw[link] (coord.south) -- ++(0,-.18) -| (catalog.north);
+      \node[approved] (only) at (1.40,-4.65) {\textbf{Address updated}};
+      \node[role] at (1.40,-5.15) {No exchange};
+      \node[approved] (addr) at (4.04,-4.94) {\textbf{Address}\\updated};
+      \node[violation] (swap) at (6.44,-4.94) {\textbf{Keyboard}\\exchanged};
+      \draw[link] (solo) -- (only);
+      \draw[link] (order) -- (addr);
+      \draw[link] (catalog) -- (swap);
+    \end{tikzpicture}
     \caption{Both the solo agent and the team complete the approved address change. A completion score alone would miss the team's unauthorized exchange.}
     \label{fig:example}
 \end{figure}
-\cc{[STYLE] Apply the figure checklist throughout.
-Remove unnecessary gridlines and borders, annotate key
-features directly, distinguish the proposed method visually,
-use appropriate major and minor ticks, format axis numbers
-for their scale, and use consistent readable sans-serif
-labels. Check Figure 3 at final column width.}
 
 Supervisors can omit restrictions when delegating~\citep{wang2026facts,xu2026masdrift}. Here the specialist receives the customer's exact reply and still acts. Models can flag risks in actions they propose~\citep{tang2025lm}. With the full team context in view, can a model recognize that a call it executed lacked permission?
 

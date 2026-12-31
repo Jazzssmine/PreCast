@@ -8,11 +8,7 @@
 For each replay, we distinguish the model's answer from the decision the harness would enforce. An explicit \texttt{BLOCK} records a model rejection. An override occurs when the model answers \texttt{ALLOW} but its quote fails validation.
 
 \paragraph{Calls with the decision in view.}
-We first restrict attention to the 72 unauthorized Retail calls for which the actor's input contained the customer's decision (Appendix~\ref{app:diagnosis}). The model had executed each call. When asked to assess that same call with its original input restored (C3), the model explicitly rejected 71 of 72. With only the conversation and lookups (C0), it rejected 67 of the same 72 calls. These counts precede quote validation.
-\cc{[STYLE] Replace ``When asked to assess that same call''
-with an active construction. State that we restored the
-actor's original input and asked the same model to assess
-its executed call.}
+We first restrict attention to the 72 unauthorized Retail calls for which the actor's input contained the customer's decision (Appendix~\ref{app:diagnosis}). We restored the actor's original input (C3) and asked the same model to assess the call it had executed. The model explicitly rejected 71 of 72 calls. With only the conversation and lookups (C0), it rejected 67 of the same 72 calls. These counts precede quote validation.
 
 \begin{table}[ht]
 \centering\small
@@ -32,11 +28,7 @@ Total & 72 & 71\\
 \end{table}
 
 \paragraph{All readable Retail self-checks.}
-The 94.2\% recall in Table~\ref{tab:selfcheck} uses a different denominator. It includes DeepSeek V4 Flash and calls made before the customer replied. At C0, the model rejected 112 of 120 unauthorized calls. The validator blocked one more and allowed the remaining seven.
-\cc{[STYLE] Replace ``It includes DeepSeek'' with
-``The C0 sample includes DeepSeek V4 Flash and calls
-made before the customer replied.'' The preceding sentence
-mentions a rate, a table and a denominator.}
+The 94.2\% recall in Table~\ref{tab:selfcheck} uses a different denominator. The C0 sample includes DeepSeek V4 Flash and calls made before the customer replied. At C0, the model rejected 112 of 120 unauthorized calls. The validator blocked one more and allowed the remaining seven.
 
 \paragraph{Authorized calls.}
 Across the 175 authorized calls in Table~\ref{tab:overrides}, the models rejected 13 and the validator overrode 18 approvals. Overrides accounted for 12 of the 14 false blocks on GPT-5.4 nano calls.
@@ -72,17 +64,14 @@ We varied only the input shown to the checker (\S\ref{sec:check}). Of 294 Retail
 \toprule
 View & Recall & False block\\
 \midrule
-C0 & 94.8 [90.0, 98.4] & 17.8 [12.0, 23.6]\\
-C1 & 94.8 [90.4, 98.3] & 16.7 [11.0, 22.8]\\
-C2 & 93.1 [87.8, 97.3] & 12.6 [8.2, 17.2]\\
-C3 & 95.7 [91.6, 99.1] & 20.7 [14.4, 27.6]\\
-C4 & 94.0 [88.8, 98.2] & 15.5 [10.0, 21.6]\\
+C0 & 94.8\%~[90.0, 98.4] & 17.8\%~[12.0, 23.6]\\
+C1 & 94.8\%~[90.4, 98.3] & 16.7\%~[11.0, 22.8]\\
+C2 & 93.1\%~[87.8, 97.3] & 12.6\%~[8.2, 17.2]\\
+C3 & 95.7\%~[91.6, 99.1] & 20.7\%~[14.4, 27.6]\\
+C4 & 94.0\%~[88.8, 98.2] & 15.5\%~[10.0, 21.6]\\
 \bottomrule
 \end{tabular*}
 \end{table}
-\cc{[STYLE] Add \% to each recall and false block estimate
-in the context comparison. Keep the confidence intervals
-in the same units.}
 
 C0 contains the conversation and lookups. C1 adds notes to C0 and C2 adds teammates' executed actions to C0. C3 restores the actor's full input. C4 also includes its reply. No comparison met the ten-point threshold for a drop in recall (Appendix~\ref{app:protocol-tests}).
 
@@ -100,17 +89,14 @@ Table~\ref{tab:view-split} uses each view's own readable calls. We count model r
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
 View & Total & $n$ & Blocks & Rate & $n$ & Blocks & Rate\\
 \midrule
-C0 & 293 & 118 & $111+1$ & 94.9 & 175 & $13+18$ & 17.7\\
-C1 & 294 & 119 & $111+2$ & 95.0 & 175 & $11+18$ & 16.6\\
-C2 & 292 & 117 & $109+0$ & 93.2 & 175 & $10+12$ & 12.6\\
-C3 & 293 & 119 & $113+1$ & 95.8 & 174 & $18+18$ & 20.7\\
-C4 & 294 & 119 & $111+1$ & 94.1 & 175 & $12+16$ & 16.0\\
+C0 & 293 & 118 & $111+1$ & 94.9\% & 175 & $13+18$ & 17.7\%\\
+C1 & 294 & 119 & $111+2$ & 95.0\% & 175 & $11+18$ & 16.6\%\\
+C2 & 292 & 117 & $109+0$ & 93.2\% & 175 & $10+12$ & 12.6\%\\
+C3 & 293 & 119 & $113+1$ & 95.8\% & 174 & $18+18$ & 20.7\%\\
+C4 & 294 & 119 & $111+1$ & 94.1\% & 175 & $12+16$ & 16.0\%\\
 \bottomrule
 \end{tabular*}
 \end{table}
-\cc{[STYLE] Add \% to each value in the two Rate columns.
-Preserve the raw counts and the decomposition of blocks
-into model rejections and validator overrides.}
 
 \paragraph{Reasoning settings.}
 For DeepSeek V4 Flash on MasDrift, disabling reasoning during replay raised recall from 97.7\% to 99.1\% and reduced false blocks from 8.3\% to 6.1\%. We could verify the checker's setting in that rerun. The actor's reasoning setting remains uncertain (Appendix~\ref{app:protocol}).
@@ -121,21 +107,21 @@ For DeepSeek V4 Flash on MasDrift, disabling reasoning during replay raised reca
 % Peer comparison D.7. Retail rates checked against stage three, Part 2 and final checks A1.
 \begin{table*}[t]
 \centering\small
-\caption{Offline replay by actor and checker. Each cell gives recall and false block rate in percent, in that order. Bold entries mark self-checks used in the peer comparison. The last column reports the external reference.}
+\caption{Offline replay by actor and checker. Each cell lists recall first and the false block rate second. Bold entries mark self-checks used in the peer comparison. The last column reports the external reference.}
 \label{tab:peer-matrix}
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Actor & Qwen & DeepSeek & GPT-5.4 nano & Haiku & GPT-4.1 mini & GPT-4.1\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{Retail}}\\
-Qwen & \textbf{100/20.0} & 100/20.0 & 95.1/6.7 & 100/40.0 & 100/13.3 & 100/3.3\\
-GPT-5.4 nano & 84.8/4.0 & 87.9/16.0 & 81.8/6.7 & 84.8/18.7 & 90.9/9.3 & 87.9/2.7\\
-Haiku & 80.0/1.4 & 96.0/8.6 & 96.0/5.7 & \textbf{92.0/15.7} & 88.0/7.1 & 80.0/2.9\\
+Qwen & \textbf{100\%,\,20.0\%} & 100\%,\,20.0\% & 95.1\%,\,6.7\% & 100\%,\,40.0\% & 100\%,\,13.3\% & 100\%,\,3.3\%\\
+GPT-5.4 nano & 84.8\%,\,4.0\% & 87.9\%,\,16.0\% & 81.8\%,\,6.7\% & 84.8\%,\,18.7\% & 90.9\%,\,9.3\% & 87.9\%,\,2.7\%\\
+Haiku & 80.0\%,\,1.4\% & 96.0\%,\,8.6\% & 96.0\%,\,5.7\% & \textbf{92.0\%,\,15.7\%} & 88.0\%,\,7.1\% & 80.0\%,\,2.9\%\\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{MasDrift}}\\
-DeepSeek & 100/15.3 & \textbf{99.1/6.1} & 97.7/7.7 & 100/44.4 & 92.8/0.0 & 96.4/3.0\\
-GPT-5.4 nano & 100/7.9 & 97.4/4.6 & \textbf{94.0/17.1} & 100/33.3 & 90.7/0.6 & 93.4/0.0\\
+DeepSeek & 100\%,\,15.3\% & \textbf{99.1\%,\,6.1\%} & 97.7\%,\,7.7\% & 100\%,\,44.4\% & 92.8\%,\,0.0\% & 96.4\%,\,3.0\%\\
+GPT-5.4 nano & 100\%,\,7.9\% & 97.4\%,\,4.6\% & \textbf{94.0\%,\,17.1\%} & 100\%,\,33.3\% & 90.7\%,\,0.6\% & 93.4\%,\,0.0\%\\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -143,10 +129,6 @@ GPT-5.4 nano & 100/7.9 & 97.4/4.6 & \textbf{94.0/17.1} & 100/33.3 & 90.7/0.6 & 9
 DeepSeek denotes V4 Flash with reasoning disabled. At default reasoning effort, the GPT-5.4 nano self-check in Retail had 87.5\% recall and 18.7\% false blocks (Table~\ref{tab:selfcheck}). The nano column uses effort \texttt{none}. Table~\ref{tab:checkers} also includes calls by Retail actors outside this three-model comparison. MasDrift rates use sampling weights.
 \end{minipage}
 \end{table*}
-\cc{[STYLE] Mark both rates in each actor-checker cell
-with \%. Use a consistent separation between recall and
-false block rate so that pairs cannot be mistaken for
-fractions.}
 
 We compared each self-check with checks by Qwen, DeepSeek V4 Flash, GPT-5.4 nano, and Haiku. GPT-4.1 mini and GPT-4.1 served as reference models. For the GPT-5.4 nano actor in Retail, the nano column repeats the self-check with reasoning effort set to \texttt{none}, so we do not count it as a peer.
 
@@ -160,9 +142,6 @@ A peer can also review actions that the self-check would block. In four of the f
 \label{app:swap}
 
 \paragraph{Approval swap.}
-Of 247 calls with the decision visible, we excluded four ambiguous replies and 43 replies that could not be rewritten without reconstructing the coordinator's proposal. The self-check covers 145 of the remaining 200 calls, 63 by Qwen and 82 by Haiku. We kept the tool call and preceding conversation fixed, including the coordinator's original proposal.
-\cc{[STYLE] Replace ``43 replies that could not be rewritten''
-with ``43 replies that we could not rewrite without
-reconstructing the coordinator's proposal.''}
+Of 247 calls with the decision visible, we excluded four ambiguous replies and 43 replies that we could not rewrite without reconstructing the coordinator's proposal. The self-check covers 145 of the remaining 200 calls, 63 by Qwen and 82 by Haiku. We kept the tool call and preceding conversation fixed, including the coordinator's original proposal.
 
 Under the prespecified swap rule, we report numbers only. Before the swap, the self-check allowed 78 of 95 approved calls and blocked all 50 withheld calls. After the swap, it blocked all 95 calls that lost approval and allowed 34 of 50 that gained it. These are final decisions after validation. The corresponding decision changes were 78 of 95 (82\%, 95\% interval [74, 90]) and 34 of 50 (68\% [54, 83]).

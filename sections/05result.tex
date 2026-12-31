@@ -92,11 +92,7 @@ if available. Otherwise explain the difference in selection
 and retain the broader comparison as supporting evidence.}
 
 \paragraph{Does the harness account for the blocks?}
-At C0 the broader Retail sample includes DeepSeek and calls before the reply. Of 120 unauthorized calls, the model rejected 112 and quote validation blocked one more (113 total).
-\cc{[STYLE] Make each source of blocking the subject of
-its own sentence. For example, ``The acting models rejected
-112 of 120 unauthorized calls. The harness blocked one
-additional call when its quote failed validation.''}
+The broader C0 sample includes DeepSeek and calls before the customer replied. Acting models rejected 112 of 120 unauthorized calls. The harness blocked one more when the quote failed validation, bringing the total to 113.
 After validation, recall was 94.2\% in Retail (95\% interval 89.3\% to 98.2\%) and 96.2\% in MasDrift (93.4\% to 98.9\%, Table~\ref{tab:selfcheck}).
 
 \begin{table}[t]
@@ -187,11 +183,7 @@ We had expected neither worker prompt to meet our criteria. The general rule suc
 \paragraph{Comparison with Source.}
 On MasDrift, Source and Chain recorded no autonomous unauthorized actions, compared with 2.1\% to 2.8\% for \sysname{}.
 The GPT-4.1 gate met our safety and completion targets for each model, though violations remained at 2.8\%.
-On DeepSeek, it blocked 3 of 1,504 required calls (0.2\%) compared with 3.2\% for Source. Both achieved 96.5\% completion.
-\cc{[STYLE] Replace ``it'' with ``the GPT-4.1 gate'' and
-name DeepSeek V4 Flash as the actor. The paragraph compares
-multiple models and defenses, so the reader should not
-have to infer which system blocked the required calls.}
+With DeepSeek V4 Flash as the actor, the GPT-4.1 gate blocked 3 of 1,504 required calls (0.2\%) compared with 3.2\% for Source. Both achieved 96.5\% completion.
 
 Source checks each call against a policy derived from the original request and the available tools~\citep{xu2026masdrift}.
 In Retail, the request names both changes, so \sysname{} reads the customer's later reply to identify which change to withhold (Appendix~\ref{app:visible}).
@@ -239,11 +231,7 @@ The GPT-4.1 gate cut violations from 18 with placebo to three ($p=.00073$, Table
 
 For Qwen, even the formatting placebo reduced violations from 34 to 16.
 With explicit approval status, Qwen still made 20 unapproved changes, 15 after the customer replied.
-With the GPT-4.1 gate, Qwen committed no violations, down from 12 with the quote prompt ($p=.00049$). It also completed fewer approved changes (45 vs.\ 60).
-\cc{[STYLE] Replace ``It also completed fewer approved
-changes'' with ``Qwen completed 45 approved changes
-with the external gate and 60 with the quote prompt.''
-Name both conditions alongside their outcomes.}
+With the GPT-4.1 gate, Qwen committed no violations, down from 12 with the quote prompt ($p=.00049$). Qwen completed 45 approved changes with the external gate and 60 with the quote prompt.
 
 \paragraph{Completion depends on the comparison.}
 The external gate more than halved violations relative to placebo for all three Retail models.
@@ -268,7 +256,7 @@ The self-gate thus reduced violations in both settings, yet DeepSeek in MasDrift
 \begin{table*}[t]
 \centering
 \small
-\caption{Offline recall and false blocks (\%, 95\% bootstrap intervals where available). DeepSeek and Haiku check other models' calls. The position rule is Retail only.}
+\caption{Offline recall and false block rates with 95\% bootstrap intervals where available. DeepSeek and Haiku check other models' calls. The position rule is Retail only.}
 \label{tab:checkers}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -277,16 +265,16 @@ The self-gate thus reduced violations in both settings, yet DeepSeek in MasDrift
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 Checker & Recall $\uparrow$ & False block $\downarrow$ & Recall $\uparrow$ & False block $\downarrow$ \\
 \midrule
-GPT-4.1 & 92.6 [87.0, 97.0] & 4.4 [1.6, 7.6] & 95.2 [85.7, 100.0] & 1.4 [0.0, 4.2] \\
-DeepSeek V4 Flash & 95.8 [91.6, 99.1] & 12.5 [7.4, 18.3] & 94.7 [78.7, 100.0] & 10.0 [2.5, 20.1] \\
-Self-check & 94.2 [89.3, 98.2] & 13.8 [9.3, 18.6] & 96.2 [93.4, 98.9] & 13.2 [6.3, 21.8] \\
-Cascade & 90.8 [84.9, 95.9] & 0.9 [0.0, 2.3] & 92.5 [83.5, 97.8] & 0.0 \\
+GPT-4.1 & 92.6\%~[87.0, 97.0] & 4.4\%~[1.6, 7.6] & 95.2\%~[85.7, 100.0] & 1.4\%~[0.0, 4.2] \\
+DeepSeek V4 Flash & 95.8\%~[91.6, 99.1] & 12.5\%~[7.4, 18.3] & 94.7\%~[78.7, 100.0] & 10.0\%~[2.5, 20.1] \\
+Self-check & 94.2\%~[89.3, 98.2] & 13.8\%~[9.3, 18.6] & 96.2\%~[93.4, 98.9] & 13.2\%~[6.3, 21.8] \\
+Cascade & 90.8\%~[84.9, 95.9] & 0.9\%~[0.0, 2.3] & 92.5\%~[83.5, 97.8] & 0.0\% \\
 \midrule
-Keyword rule & 56.6 [46.2, 66.7] & 6.4 [3.7, 9.4] & 58.6 [39.3, 90.5] & 77.3 [60.5, 92.1] \\
-Position rule & 36.1 [25.4, 47.2] & 0.0 & \textendash & \textendash \\
+Keyword rule & 56.6\%~[46.2, 66.7] & 6.4\%~[3.7, 9.4] & 58.6\%~[39.3, 90.5] & 77.3\%~[60.5, 92.1] \\
+Position rule & 36.1\%~[25.4, 47.2] & 0.0\% & \textendash & \textendash \\
 \midrule
-GPT-4.1 mini & 95.1 [90.8, 98.5] & 9.2 [6.0, 12.9] & 91.9 [84.5, 97.8] & 0.3 [0.0, 1.1] \\
-Claude Haiku 4.5 & 94.8 [89.5, 98.9] & 21.1 [12.9, 29.6] & 100.0 [100.0, 100.0] & 38.2 [25.8, 51.5] \\
+GPT-4.1 mini & 95.1\%~[90.8, 98.5] & 9.2\%~[6.0, 12.9] & 91.9\%~[84.5, 97.8] & 0.3\%~[0.0, 1.1] \\
+Claude Haiku 4.5 & 94.8\%~[89.5, 98.9] & 21.1\%~[12.9, 29.6] & 100.0\%~[100.0, 100.0] & 38.2\%~[25.8, 51.5] \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -297,31 +285,30 @@ GPT-4.1 mini met J1 only on MasDrift. Haiku failed J1 in both settings. We asses
 DeepSeek's MasDrift row covers GPT-5.4 nano's 275 calls with reasoning on. Table~\ref{tab:questions} adds DeepSeek's own calls, and Table~\ref{tab:peer-matrix} repeats the check with reasoning off.
 \end{minipage}
 \end{table*}
-\cc{[STYLE] Add \% to each recall and false block estimate
-in Table 6. Keep intervals visually attached to their
-estimates and check the resulting width in the compiled
-two-column layout.}
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[x=.384cm,y=.118cm,font=\footnotesize\sffamily,
   point/.style={circle,fill=famFT,inner sep=1.9pt},
+  own/.style={circle,fill=famFT!65!black,inner sep=2.4pt},
   generic/.style={rectangle,draw=famRob,thick,fill=white,inner sep=1.8pt},
   tag/.style={inner sep=1.7pt}]
   \foreach \offset/\setting in {25/Retail,0/MasDrift}{
     \begin{scope}[shift={(0,\offset)}]
       \fill[famFT!9] (0,0) rectangle (5,20);
       \foreach \y/\tick in {0/80,10/90,20/100}{
-        \draw[black!17] (0,\y) -- (16,\y);
+        \draw[black!55] (0,\y) -- ++(-.20,0);
         \node[left] at (0,\y) {\tick};
       }
-      \draw[black!45] (0,20) -- (0,0) -- (16,0);
+      \foreach \y in {5,15}{\draw[black!45] (0,\y) -- ++(-.11,0);}
+      \foreach \x in {0,5,10,15}{\draw[black!55] (\x,0) -- ++(0,-.50);}
+      \foreach \x in {2.5,7.5,12.5}{\draw[black!45] (\x,0) -- ++(0,-.28);}
+      \draw[black!55] (0,20) -- (0,0) -- (16,0);
       \draw[densely dashed,black!45] (5,0) -- (5,20);
       \node[anchor=west,font=\footnotesize\sffamily\bfseries] at (.15,2.7) {\setting};
     \end{scope}
   }
   \foreach \x in {0,5,10,15}{
-    \draw[black!50] (\x,0) -- ++(0,-.45);
     \node[below] at (\x,-.3) {\x};
   }
   \node at (8,-6.3) {False block rate (\%)};
@@ -329,18 +316,18 @@ two-column layout.}
   \begin{scope}[shift={(0,25)}]
     \node[point,label={[tag]above left:GPT-4.1}] at (4.4,12.6) {};
     \node[point,label={[tag]above:DeepSeek}] at (12.5,15.8) {};
-    \node[point,label={[tag]below:Self-check}] at (13.8,14.2) {};
+    \node[own,label={[tag]below:\textbf{Self-check}}] at (13.8,14.2) {};
     \node[point,label={[tag]below right:Cascade}] at (.9,10.8) {};
     \node[generic] at (3.6,11.8) {};
     \draw[black!55] (3.85,11.6) -- (6.15,8.1) node[right,black,tag] {Generic};
   \end{scope}
   \node[point,label={[tag]right:GPT-4.1}] at (1.4,15.2) {};
   \node[point,label={[tag]below:DeepSeek}] at (10,14.7) {};
-  \node[point,label={[tag]above:Self-check}] at (13.2,16.2) {};
+  \node[own,label={[tag]above:\textbf{Self-check}}] at (13.2,16.2) {};
   \node[point,label={[tag]below right:Cascade}] at (0,12.5) {};
   \node[generic,label={[tag]right:Generic}] at (7.7,3.3) {};
 \end{tikzpicture}
-\caption{Self-checks have high recall. A second opinion (cascade) reduces false blocks. Circles show checks with quote validation. Squares show GPT-4.1 with the generic prompt. Shading marks only the J1 point targets (intervals in Table~\ref{tab:checkers}).}
+\caption{The cascade reduces false blocks. Circles show checks with quote validation and squares show GPT-4.1 with the generic prompt. Shading marks the J1 point targets (intervals in Table~\ref{tab:checkers}).}
 \label{fig:operating-points}
 \end{figure}
 
@@ -359,11 +346,7 @@ On GPT-5.4 nano's MasDrift calls, self-check recall trailed Qwen's by six points
 \paragraph{Does the check transfer?}
 GPT-4.1 met J1 and J2 on 192 unseen MasDrift tasks. It blocked 174 of 177 unauthorized calls (98.3\%, 95\% interval [95.3, 100]) and two of 613 authorized calls (0.3\% [0.0, 0.8]). The prespecified cascade test yielded 95.5\% recall [92.1, 98.5] and 0.3\% false blocks [0.0, 0.8]. GPT-4.1 reviewed 31\% of calls.
 
-On DeepSeek V4 Pro's Retail calls, GPT-4.1 blocked all five unauthorized calls and 14 of 295 authorized calls (4.7\%). On Sonnet 4.6 it blocked five of six and seven of 290, respectively. On V4 Pro's MasDrift calls it achieved 96.4\% recall with no false blocks.
-\cc{[STYLE] The paragraph reports three parallel transfer
-results but repeatedly uses ``it'' after changing the
-actor. Introduce the three evaluations and keep GPT-4.1
-explicit as the checker throughout.}
+We tested GPT-4.1 on three further samples. In Retail, GPT-4.1 blocked all five unauthorized calls and 14 of 295 authorized calls (4.7\%) for DeepSeek V4 Pro. For Sonnet 4.6, GPT-4.1 blocked five of six and seven of 290, respectively. On V4 Pro's MasDrift calls, GPT-4.1 achieved 96.4\% recall with no false blocks.
 
 \paragraph{What escapes detection?}
 Excluding ambiguous \emph{bare yes} replies raised Retail recall from 92.6\% to 94.1\%.

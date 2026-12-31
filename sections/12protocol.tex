@@ -102,4 +102,29 @@ We used DeepSeek V4 Pro for a single repetition of the MasDrift baseline because
 \paragraph{Execution and validation.}
 We resumed interrupted runs with the same model settings. We changed API access for Haiku and OpenAI models. Sonnet required two additional reruns beyond the planned retry, and we recovered 98 failed V4 Pro Retail episodes. The MasDrift gate required a harness change that left the original prompts unchanged when disabled. Limited credits restricted MasDrift prompt development to the DeepSeek checker. We froze those prompts before testing.
 
-We omitted the 40-example human validation of disclosure labels. The 85\% agreement target remains untested. We fixed quote normalization on development examples and required no quote for \emph{neither} (Appendix~\ref{app:disclosure}).
+\ifhumanlabels
+We completed the 40-example human validation after the main disclosure analysis. Agreement \pending{H6: met / missed} the 85\% target.%
+\else
+We omitted the 40-example human validation of disclosure labels. The 85\% agreement target remains untested.%
+\fi{} We fixed quote normalization on development examples and required no quote for \emph{neither} (Appendix~\ref{app:disclosure}).
+
+\ifartifacts
+\section{Released Artifacts}\label{app:artifacts}
+
+\paragraph{Contents and licenses.}
+We release \pending{F1: exact contents, such as code, prompts, Retail cases, and analysis scripts} at \pending{F2: anonymous link}.
+The Retail cases adapt $\tau^2$-bench (\pending{F3: license, checked in its LICENSE file}).
+The MasDrift experiments build on its released code and tasks (MIT License).
+We retain the original license notices and document our changes.
+Our additions are released under \pending{F4: our license}.
+All task text is in English. The repository README describes the files.
+
+\paragraph{Personal information.}
+\pending{F5: confirm the customer records are simulated and describe no real people}
+We searched the released files for names, email addresses, credentials, and file paths.
+\pending{F6: what was found and removed}
+
+\paragraph{Offensive content.}
+The tasks cover retail and business operations. We checked \pending{F7: which files, and how many model outputs} for offensive content.
+\pending{F8: result}
+\fi

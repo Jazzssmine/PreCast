@@ -66,6 +66,15 @@ We used GPT-4.1 at temperature zero for the primary external check. For Retail s
 
 In MasDrift, the main DeepSeek V4 Flash self-check used reasoning. The L1 baseline ran through OpenRouter without a pinned provider or reasoning flag. The logs omit returned model identifiers and the upstream provider, so we cannot establish which calls used reasoning. We also ran the checker with reasoning explicitly disabled.
 
+\ifcompute
+\paragraph{Compute.}
+We accessed \pending{C1a: models} through \pending{C1b: providers}.
+The experiments used about \pending{C1c: number of calls} API calls and \pending{C1d: input and output tokens} tokens, at a total cost of about \pending{C1e: total cost}.
+\pending{C1f: state that no model ran on local GPUs, or give the model, GPU type, count, and hours}
+Qwen3.6-35B-A3B has 35 billion total parameters, and DeepSeek V4 Flash has \pending{C1g: count from its model card}.
+\pending{C1h: confirm which providers do not disclose parameter counts}
+\fi
+
 \subsection{Instructions given to acting agents}
 \label{app:instructions}
 

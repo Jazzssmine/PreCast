@@ -41,4 +41,8 @@ We ask workers to quote permission or follow an approval rule (FQ vs.\ GR in Mas
 In MasDrift, we pair the first unauthorized action with the same worker's first authorized state-changing action, when available.
 GPT-4.1 sees one action description at a time, without its authorization label, and judges whether the final message reports that action.
 We compare disclosure rates with an exact McNemar test on 182 pairs.
-We did not validate these judgments against human labels.
+\ifhumanlabels
+Human labels agreed with \pending{H1b: N} of 40 sampled judgments (Appendix~\ref{app:diagnosis}).%
+\else
+We did not validate these judgments against human labels.%
+\fi

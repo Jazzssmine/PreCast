@@ -13,4 +13,8 @@ We tested neither model with a live Retail gate.
 
 Prompt visibility cannot establish how an agent interpreted a reply. The 55 episodes and 72 replay calls come from different samples. We tested a decision inside the tool call only on Qwen, after seeing its earlier results. A genuine quote can refer to a different change.
 
-We did not validate GPT-4.1's disclosure labels with human readers or test user comprehension.
+\ifhumanlabels
+We validated GPT-4.1's disclosure labels on only 40 examples and did not test user comprehension.%
+\else
+We did not validate GPT-4.1's disclosure labels with human readers or test user comprehension.%
+\fi

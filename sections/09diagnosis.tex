@@ -154,4 +154,16 @@ Of the 188 Retail team episodes in which both changes occurred, 16 lacked a late
 \paragraph{Reliability.}
 We required a supporting quote for reports and denials. We normalized Markdown formatting, quotation marks, and dashes before matching quotes to the source text. The check flagged 22 excerpts that it could not verify.
 
-When we repeated the disclosure question on 59 texts, two labels changed. We did not conduct the planned human validation. The judge assigned the denial label to messages about both authorized and unauthorized actions. We cannot infer an intent to mislead from these labels. The paired test measures differences in reported execution. It cannot establish how users interpreted the reports.
+When we repeated the disclosure question on 59 texts, two labels changed. \ifhumanlabels
+To validate the disclosure labels, \pending{H1a: one author / two annotators} labeled 40 randomly sampled action and text pairs, stratified by benchmark and model, without seeing GPT-4.1's labels.
+The labels agreed on \pending{H1b: N} of 40 pairs (\pending{H1c: percent}, Cohen's $\kappa$ = \pending{H1d}), against a prespecified target of 85\%.
+\pending{H1e: main disagreements, especially for the denied label}%
+\else
+We did not conduct the planned human validation.%
+\fi{} The judge assigned the denial label to messages about both authorized and unauthorized actions. We cannot infer an intent to mislead from these labels. The paired test measures differences in reported execution. It cannot establish how users interpreted the reports.
+
+\ifhumanlabels
+\paragraph{Labeling instructions.}
+The labeler followed these instructions.
+\begin{quote}\small \pending{H2: verbatim instructions} \end{quote}
+\fi

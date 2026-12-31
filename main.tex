@@ -96,7 +96,10 @@
 \newcommand{\yian}[1]{\textcolor{blue}{[yian: #1]}}
 \newcommand{\hs}[1]{\textcolor{violet}{[hari: #1]}}
 \newcommand{\rs}{r_s}
-\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
+\newif\ifhumanlabels  \humanlabelstrue
+\newif\ifartifacts    \artifactstrue
+\newif\ifcompute      \computetrue
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDING #1]}}}
 \author{%
   % Yian Wang,~
   % Agam Goyal,~

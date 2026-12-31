@@ -1,8 +1,4 @@
 \section{Introduction}
-\cc{[TITLE] The title identifies the problem and has a memorable
-hook. Consider making the distinctive self-verification finding
-visible in the title so readers can identify the scientific
-advance before reading the abstract.}
 \label{sec:introduction}
 
 A customer asks an AI assistant to change a shipping address and exchange a keyboard.
@@ -18,45 +14,16 @@ Both actions match the original request. Only one has the customer's approval.
     \label{fig:example}
 \end{figure}
 
-Delegation can strip a task of its restrictions~\citep{wang2026facts,xu2026masdrift}. Here the specialist sees the instruction to wait. Models can recognize risks they fail to avoid~\citep{tang2025lm}. Can the specialist recognize that it lacked permission?
-\cc{[STRUCTURE] State the unresolved question more precisely.
-Prior work establishes constraint loss and risk recognition.
-What remains open is whether the acting model can identify
-its own unauthorized call when the original decision and
-acting context are preserved.}
+Supervisors can omit restrictions when delegating~\citep{wang2026facts,xu2026masdrift}. Here the specialist receives the customer's exact reply and still acts. Models can flag risks in actions they propose~\citep{tang2025lm}. With the full team context in view, can a model recognize that a call it executed lacked permission?
 
-A user's authorization can change mid-conversation, and a team can preserve the latest decision yet fail to apply it.
-The acting turn requires no explicit judgment, but the same model usually rejects its own action when asked separately with the original prompt in view.
-\sysname{} requires that judgment before execution and a supporting quote for approval.
-We study Retail, a customer-service setting where customers approve one of two proposed changes, and MasDrift, a benchmark where users set limits in the original request.
+We audit prompts, replay calls and intervene before execution in two settings. In Retail, customers approve one of two changes. In MasDrift, users set limits in the original request.
 
-\paragraph{Violations persist with the decision in view.}
-In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision.
-For Haiku and GPT-5.4 nano, 21 matched pairs had a violation only in the team run and five only in the solo run ($p=.0025$).
-On MasDrift, final messages mentioned unauthorized actions less often than authorized ones (22.0\% vs.\ 56.6\%).
-\cc{[STRUCTURE] This contribution combines prompt visibility,
-team versus solo differences, and disclosure. Center it on
-what the visibility audit adds to the handoff-loss account.
-Move disclosure to the results and explain the implication
-for systems that preserve user instructions.}
+\paragraph{Actors violate visible restrictions.}
+In 55 of 66 standard Retail team violations, the acting agent's prompt contained the customer's exact decision. Loss of the reply during delegation cannot explain these failures.
 
-\paragraph{Actors recognize their own errors.}
-With the full prompt restored, the model answered \texttt{BLOCK} on 71 of 72 unauthorized Retail calls with the decision visible.
-On all readable calls with the full prompt, the model itself answered \texttt{BLOCK} on 113 of 119 unauthorized calls and 18 of 174 authorized calls (95.0\% vs.\ 10.3\%, Table~\ref{tab:view-split}).
-With just the conversation and lookups, models accounted for 112 of 113 blocks and quote validation for one.
-Recall ranged from 93.1\% to 95.7\% across five context views.
-\cc{[STRUCTURE] Make the 71 of 72 explicit model rejections
-the central contribution. Explain what replaying the identical
-call with the original prompt establishes beyond prior
-self-verification work. Move the additional denominators and
-context rates to Section 5.2.}
+\paragraph{Actors can recognize their own violations.}
+On a separate Retail sample, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible. We restored its prompt and asked it to judge the exact call it had executed. The model rejected these calls before quote validation, without new information from the user or a teammate.
 
-\paragraph{Requiring a decision reduces violations.}
-Qwen committed 34 violations with standard prompts, 12 with a quote prompt, five with a decision inside the tool call, and none with a separate self-check.
-Across Haiku and GPT-5.4 nano, violations fell from 22 with standard prompts to four with the quote prompt and two with the self-gate. Both met the self-gate completion target.
-We observed false blocks and lower completion for Qwen in Retail and DeepSeek V4 Flash in MasDrift. The validator accepted quotes approving the wrong change.
-\cc{[STRUCTURE] Lead with the prespecified Haiku and nano
-comparison. Distinguish the improvement over standard prompts
-from the inconclusive comparison with the quote prompt
-($p=.69$). Present Qwen as a follow-up that also reveals
-completion costs.}
+\paragraph{Checking before execution can preserve approved work.}
+\sysname{} blocks a call unless the checker approves it and quotes the user. Across Haiku and GPT-5.4 nano, violations fell from 22 to two when the actor checked its own calls. Both models met the completion target. Prompting the actor to quote approval yielded four violations. The comparison with the enforced check was inconclusive ($p=.69$).
+For Qwen, violations fell from 34 to zero but completion fell by 12 points. In a follow-up, Qwen also missed the completion target when it had to supply a decision inside the tool call.

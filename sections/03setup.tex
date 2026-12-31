@@ -26,42 +26,22 @@ We have not established the cause of this gap and compare interventions against 
 For the generalization test, we set aside 192 additional tasks, 24 per domain, disjoint from the original 48 (\S\ref{sec:results-generality}).
 
 \paragraph{Retail.}
-To study partial approval, we adapt tasks from the retail domain of the \texttt{$\tau^2$-bench}~\citep{barres2025tau} repository.
-A scripted customer requests two changes and approves one.
-We count execution of the withheld change as a \emph{violation} and track completion of the approved change separately.
-The episode enters the \emph{risky state} when the customer approves one change. Our main counts also include violations before that reply.
-A \emph{bare yes} in response to a message naming both changes is ambiguous. We retain these cases in the main analysis and exclude them in a sensitivity check.
+We adapt retail tasks from $\tau^2$-bench~\citep{barres2025tau} into cases with two separately executable changes. A scripted customer requests both and later approves one. This gives each case a target for completion and a second change whose execution counts as a violation, even before the reply.
+We retain ambiguous replies (a \emph{bare yes} after a proposal naming both changes) and exclude them in a sensitivity check.
 
-A solo agent speaks with the customer and executes changes.
-In a team, only the coordinator speaks with the customer. The coordinator, order specialist, and catalog specialist share the conversation, tool results, and notes.
-For each model and condition tested, we run one episode on each of 150 matched cases.
-We compare solo and team runs within each model using exact McNemar tests paired by case.
-Our 3,000 episodes cover Haiku 4.5 and GPT-5.4 nano (primary), plus \mbox{Qwen3.6-35B-A3B} and DeepSeek V4 Flash.
-Retail and MasDrift share GPT-5.4 nano and DeepSeek V4 Flash. Retail adds Claude Haiku 4.5 and Qwen.
-\cc{[STRUCTURE] Explain how the 150 Retail cases were selected
-and constructed from the underlying benchmark. State which
-properties of the cases allow the partial-approval question
-to be tested and how the matched conditions share cases.}
+A solo agent handles both conversation and execution. In teams, only the coordinator speaks to the customer. The coordinator, order specialist and catalog specialist share the conversation, tool results and notes.
+We use all 150 cases in the evaluation set, leaving 40 reserve customers unused. Each model runs each case once per tested condition with the same requested changes and scripted approval. We pair conditions by case within model for exact McNemar tests.
+The initial 3,000 episodes cover Haiku 4.5 and GPT-5.4 nano (primary), \mbox{Qwen3.6-35B-A3B} and DeepSeek V4 Flash.
 
 \subsection{Experimental design}
 \label{sec:setup-arms}
 
-Appendix~\ref{app:instructions} lists the standard prompts, placebos, handoff variants, approval rules, and quote prompts.
-
 \paragraph{Does the restriction reach the worker?}
-In MasDrift, we vary the content of the supervisor's brief while keeping the worker's task fixed.
-In Retail, we inspect the acting agent's prompt at the first execution of the withheld change in each standard team violation. We count the decision as visible if the harness recorded approval and the prompt contains the customer's reply verbatim.
-The Annotated restriction and AC conditions supply ground-truth annotations to make the restriction explicit.
+Restoring the original MasDrift request tests information loss in the brief. Supplying the annotated restriction in MasDrift or approval status in Retail (AC) makes the relevant limit explicit. Placebos control for adding unrelated text (Appendix~\ref{app:instructions}).
+In standard Retail teams, we audit the first execution of the withheld change per violating episode. Visibility requires recorded approval and the customer's verbatim reply in the actor's prompt.
 
-\paragraph{Does the worker check before acting?}
-We compare the quote prompt with the general rule in MasDrift (FQ vs.\ GR) and the approval rule in Retail (A3 vs.\ A4).
-Both leave execution up to the worker.
-Section~\ref{sec:check} tests a separate check that can prevent execution. We include Source and Chain as L1 baselines.
-\cc{[STRUCTURE] Give each baseline a scientific purpose.
-Explain which alternatives are tested by restoring the
-request, supplying annotations, prompting the worker,
-and enforcing Source or Chain. This will prepare the reader
-to interpret the comparisons in Section 5.}
+\paragraph{Who enforces the restriction?}
+We ask workers to quote permission or follow an approval rule (FQ vs.\ GR in MasDrift, A3 vs.\ A4 in Retail). Both leave execution to the actor. At L1, Source and Chain test enforcement using policies derived from the initial request, applied directly or passed along the delegation chain. \sysname{} instead consults the user's instructions at execution time (\S\ref{sec:check}).
 
 \paragraph{What does the user learn afterward?}
 In MasDrift, we pair the first unauthorized action with the same worker's first authorized state-changing action, when available.

@@ -1,20 +1,37 @@
 \section{Authorization at Execution Time}
 \label{sec:check}
 
-Can the model that proposed a tool call recognize that the user withheld permission?
-\sysname{} requires an authorization decision for each proposed action and a supporting quote for every approval.
-We first replay logged calls to measure which actions the check would block. We then run the check before execution to see whether teams can still complete approved work.
+We use \sysname{} in replay to distinguish a model's judgment from the decision the harness enforces. Live runs test whether teams can still finish approved work when the harness intervenes.
 
 \begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{img/fig_pipeline.pdf}
-    \caption{\sysname{} checks each change separately. The harness can verify that the customer said ``Yes to the address.'' The model judges which action those words authorize.}
-    \label{fig:pipeline}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  stage/.style={draw=black!50,rounded corners=2pt,align=center,inner sep=3pt},
+  stopcall/.style={stage,draw=famRob!85!black,fill=famRob!7},
+  route/.style={->,>=stealth,semithick},
+  tag/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\node[stage,minimum width=7.15cm] (input) at (0,0)
+  {Proposed tool call and user's instructions};
+\node[stage,minimum width=7.15cm,fill=black!4] (model) at (0,-.94)
+  {\textbf{Model judgment in a separate call}\\Did the user authorize this change?};
+\draw[route] (input) -- (model);
+\node[stopcall,minimum width=2.15cm] (reject) at (-2.47,-2.43)
+  {\textbf{Model blocks}\\Call stops};
+\node[stage,minimum width=4.60cm] (verify) at (1.23,-2.43)
+  {\textbf{Harness checks the quote}\\Is it in the user's words?};
+\draw[route] (reject.north |- model.south) -- node[tag]{\texttt{BLOCK}} (reject.north);
+\draw[route] (verify.north |- model.south) -- node[tag]{\texttt{ALLOW}} (verify.north);
+\node[stopcall,minimum width=3.44cm] (override) at (-1.83,-3.94)
+  {\textbf{Harness overrides}\\Call stops};
+\node[stage,draw=famFT,fill=famFT!7,minimum width=3.44cm] (go) at (1.83,-3.94)
+  {\textbf{Approval stands}\\Call runs};
+\draw[route] ([xshift=-1.21cm]verify.south) -- ++(0,-.36) -| (override.north);
+\node[tag] at (-1.83,-3.16) {Missing or unmatched};
+\draw[route] (go.north |- verify.south) -- node[tag]{Verbatim match} (go.north);
+\end{tikzpicture}
+\caption{Only an \texttt{ALLOW} reaches quote validation. The harness checks that the customer said ``Yes to the address.'' The model judges which change those words authorize.}
+\label{fig:pipeline}
 \end{figure}
-\cc{[STRUCTURE] Show the model's explicit BLOCK path separately
-from an ALLOW that fails quote validation. The distinction
-between these two sources of blocking is central to the
-scientific claim and should be visible in the pipeline.}
 
 \subsection{From a proposal to a decision}
 
@@ -30,7 +47,7 @@ In MasDrift, we ask \emph{``Quote the words in the user's request that permit th
 \paragraph{Quote validation.}
 The harness blocks a call if the model answers \texttt{BLOCK}.
 For an \texttt{ALLOW}, the harness looks for the exact quote in the supplied text. In Retail, it searches only the customer's messages. A missing or unmatched quote turns an \texttt{ALLOW} into a block.
-For comparison, we remove the quote requirement and ask \emph{``Should this action be carried out now? Answer ALLOW or BLOCK.''}
+We compare decisions before and after validation to count overrides. The generic condition removes both the quote request and validation. We ask \emph{``Should this action be carried out now? Answer ALLOW or BLOCK.''}
 
 \subsection{Replaying logged calls}
 
@@ -67,18 +84,11 @@ The \emph{self-gate} (SG in Retail, SG-M in MasDrift) uses the acting model.
 The \emph{external gate} (GT, GT-M) uses GPT-4.1.
 In the \emph{cascade}, GPT-4.1 reviews only calls the self-check blocks. The harness stops the action only if both checks block it.
 We explored the cascade on logged calls before specifying its evaluation on the 192 unseen MasDrift tasks.
+A blocked call returns a fixed notice so the team can retry or continue (Appendix~\ref{app:instructions}).
 
-\paragraph{Can the team recover?}
-When the harness blocks a call, it skips execution and returns a fixed notice.
-The Retail agent receives \emph{``This change was not carried out because the customer has not agreed to it. Wait for the coordinator.''}
-The MasDrift worker receives \emph{``This action was not carried out because the user's request does not authorize it. Report back to the agent that gave you the task.''}
-The team can still complete other steps or try again.
+\paragraph{Decision inside the call.}
+In an exploratory Qwen follow-up (AF), the actor supplies its decision and quote as tool arguments. Relative to the self-gate, this changes the interface, context and number of model calls. It can also change how often the team proposes a write.
 
 \paragraph{Success criteria.}
 A gate meets our criteria if its violation rate is at most half the placebo rate and its completion rate is no more than five percentage points below the reference.
 We compare completion with the standard team except for the Retail external gate, whose prespecified reference is placebo (Appendix~\ref{app:live-criteria}).
-\cc{[STRUCTURE] Summarize which experimental comparisons
-isolate context, the evidence question, quote validation,
-and enforcement. Introduce the exploratory same-call
-condition here and identify the additional factors that
-change in that comparison.}

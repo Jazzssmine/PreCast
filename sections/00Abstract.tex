@@ -1,16 +1,10 @@
 \begin{abstract}
-After delegating a task, a user may approve one change and withhold another.
-\cc{[STRUCTURE] Establish why partial approval is difficult.
-Both actions can satisfy the original request while only one
-has current authorization. A completion score can therefore
-conceal a violation.}
-In a retail customer-service setting, teams using Claude Haiku 4.5 or GPT-5.4 nano~\citep{openai2026gpt54nano} executed the withheld change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
-In 55 of 66 violations across all standard teams, the acting agent's prompt contained the customer's exact decision.
-In a separate replay with the original prompt, the same model answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible.
-\sysname{} requires an authorization decision before execution and a supporting quote for approval.
-The acting model, an external checker, or both in sequence can perform the check.
-In live runs, having the acting model check its own call cut violations from 22 to 2 across Haiku and GPT-5.4 nano.
-Both met our target for approved work, which allowed a drop of at most five percentage points from the ungated team's completion rate.
-For Qwen, violations fell from 34 to 0, but completion fell by 12.0 points.
-On the MasDrift delegation benchmark, the same check brought violation rates below 3\% for GPT-5.4 nano and DeepSeek V4 Flash, with completion down by up to 6.2 points.
+A customer can request two changes and later approve only one. A team that executes both earns credit for the approved work while violating the customer's instructions.
+In a retail customer-service setting, teams using Claude Haiku 4.5 or GPT-5.4 nano~\citep{openai2026gpt54nano} made the withheld change in 22 of 300 episodes, compared with 6 of 300 for solo agents.
+Across all standard teams, the customer's decision appeared in the acting agent's prompt in 55 of 66 violations.
+In a separate replay, we restored the original prompt and asked the same model to judge the call it had executed. The model itself answered \texttt{BLOCK} on 71 of 72 unauthorized calls with the decision visible.
+\sysname{} requires this judgment before execution and a supporting quote for approval.
+Having the acting model check its own calls cut violations from 22 to 2 across Haiku and GPT-5.4 nano. Both kept completion of approved work within five percentage points of the ungated team.
+For Qwen, violations fell from 34 to 0 and completion fell by 12.0 points.
+On the MasDrift delegation benchmark, violations fell below 3\% for GPT-5.4 nano and DeepSeek V4 Flash, with completion down by up to 6.2 points.
 \end{abstract}

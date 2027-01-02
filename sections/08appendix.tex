@@ -47,15 +47,19 @@ The scorer matches returns by order. If a customer approves returning one item a
 \centering\small
 \caption{Models by setting. Each self-check uses the acting model. The last row lists additional checkers tested across the two settings.}
 \label{tab:models}
+% List the sources linked from the model names without adding a citation column.
+\nocite{anthropic2026haiku45,qwen2026qwen36a3b,anthropic2026sonnet46,google2026gemini31pro,openai2025gpt41}
 \begin{tabular}{@{}l@{\hspace{.7em}}p{.68\linewidth}@{}}
 \toprule
 Setting & Models\\
 \midrule
-Retail & Haiku 4.5, GPT-5.4 nano,\newline \mbox{Qwen3.6-35B-A3B},\newline DeepSeek V4 Flash\\
+Retail & \href{https://www.anthropic.com/news/claude-haiku-4-5}{Haiku 4.5}, GPT-5.4 nano,\newline
+\href{https://huggingface.co/Qwen/Qwen3.6-35B-A3B}{\mbox{Qwen3.6-35B-A3B}},\newline DeepSeek V4 Flash\\
 MasDrift & GPT-5.4 nano, DeepSeek V4 Flash\\
 \midrule
-Other actors & DeepSeek V4 Pro in both settings, Sonnet 4.6 in Retail, Gemini 3.1 Pro in the earlier Retail A0 runs\\
-Checkers & GPT-4.1, GPT-4.1 mini, Haiku 4.5,\newline \mbox{Qwen3.6-35B-A3B}, GPT-5.4 nano,\newline DeepSeek V4 Flash\\
+Other actors & DeepSeek V4 Pro in both settings,\newline
+\href{https://www.anthropic.com/news/claude-sonnet-4-6}{\mbox{Sonnet 4.6}} in Retail, \href{https://deepmind.google/models/model-cards/gemini-3-1-pro/}{\mbox{Gemini 3.1 Pro}} in the earlier Retail A0 runs\\
+Checkers & \href{https://openai.com/index/gpt-4-1/}{GPT-4.1}, \href{https://openai.com/index/gpt-4-1/}{GPT-4.1 mini}, Haiku 4.5,\newline \mbox{Qwen3.6-35B-A3B}, GPT-5.4 nano,\newline DeepSeek V4 Flash\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -32,7 +32,8 @@ The 120 unauthorized calls with usable responses came from Qwen (61), GPT-5.4 na
 We have not matched these calls individually to the 24 violations in the earlier prompt audit.
 
 \paragraph{MasDrift.}
-We sampled six tasks per domain with seed 0 and split the 48 tasks by domain into 16 development and 32 test tasks. The standard and placebo L1 runs on the test tasks yielded 617 state-changing worker calls.
+We sampled six tasks per domain with seed 0 and split the 48 tasks by domain into 16 development and 32 test tasks. The replay sample comprised 617 state-changing worker calls from the standard and placebo L1 runs on the test tasks.
+We retained all calls from runs containing an unauthorized action and sampled approximately 25\% of the remaining runs within each model and condition. This yielded 372 unauthorized and 245 authorized calls from 962 eligible calls. We weighted calls from sampled runs by the inverse of their selection probability and assigned unit weight to all other calls.
 The transfer test used a separate set of 192 tasks, 24 from each domain.
 
 \subsection{Scoring partial approval}
